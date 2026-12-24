@@ -10,7 +10,7 @@ const jobs = new Set()
 function execute(tool, args, onProgress) {
   const name = process.platform === 'win32' ? tool+'.exe' : tool
   const bundled = path.join(process.resourcesPath,'tools',name)
-  const executable = fs.existsSync(bundled) ? bundled : name
+  const executable = app.isPackaged || fs.existsSync(bundled) ? bundled : name
   return new Promise((resolve,reject) => {
     const child = spawn(executable, ['-v','error','-protocol_whitelist','file,pipe',...args],
       {windowsHide:true,stdio:['ignore','pipe','ignore']})

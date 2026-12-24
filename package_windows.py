@@ -11,7 +11,7 @@ build = Path('build')
 build.mkdir(exist_ok=True)
 dist = Path('dist')
 dist.mkdir(exist_ok=True)
-assets = ['index.html', 'app.js', 'panels.js', 'player.js', 'color.js', 'cache.js', 'style.css', 'icon.png', 'main.js', 'media.js', 'preload.js', 'package.json']
+assets = ['index.html', 'app.js', 'panels.js', 'player.js', 'color.js', 'compare.js', 'composition.js', 'cache.js', 'style.css', 'icon.png', 'main.js', 'media.js', 'preload.js', 'package.json']
 with ZipFile(sys.argv[1]) as electron:
     if electron.read('version').strip() != b'45.6.1':
         raise ValueError('Se necesita Electron 45.6.1')
@@ -27,7 +27,7 @@ with ZipFile(sys.argv[1]) as electron:
         new.sublang = old.sublang
         resources.change_icon(old, new)
     binary.write(str(build / 'Framea.exe'))
-    with ZipFile(dist / 'Framea-0.3.0-Windows-x64.zip', 'w', ZIP_DEFLATED, compresslevel=5) as target:
+    with ZipFile(dist / 'Framea-0.4.0-Windows-x64.zip', 'w', ZIP_DEFLATED, compresslevel=5) as target:
         for name in electron.namelist():
             if name not in ('electron.exe', 'resources/default_app.asar'):
                 target.writestr('Framea/' + name, electron.read(name))
@@ -37,7 +37,7 @@ with ZipFile(sys.argv[1]) as electron:
         for name in assets:
             target.write(name, 'Framea/resources/app/' + name)
 
-with ZipFile(dist / 'Framea-0.3.0-Windows-x64.zip') as archive:
+with ZipFile(dist / 'Framea-0.4.0-Windows-x64.zip') as archive:
     archive.extractall(build / 'installer')
 root = build / 'installer/Framea'
 with (build/'uninstall.nsh').open('w') as cleanup:

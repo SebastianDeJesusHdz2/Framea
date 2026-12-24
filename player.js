@@ -5,18 +5,25 @@ let fileKey, busy = false, converted = false, metadata = {}
 let timestamps, cuts = [], renderId = 0
 
 function view(id) {
-  for (const [button,panel] of [['viewer','player'],['lab','labView'],['findColor','searchView'],['showChart','graphView'],['showSheet','sheetView']]) {
+  for (const [button,panel] of [['viewer','player'],['compare','compareView'],['lab','labView'],['findColor','searchView'],['showChart','graphView'],['showSheet','sheetView']]) {
     byId(button).classList.toggle('active',button===id)
     byId(panel).hidden = button!==id
   }
+  byId('guides').hidden = true
+  byId('inspector').hidden = false
+  byId('composition').classList.remove('active')
+  if (id === 'compare') refreshComparison()
   if (id !== 'viewer') video.pause()
-  else fit()
+  else {
+    fit()
+    refreshOverlay()
+  }
   if (id === 'lab') drawScopes()
   if (id === 'findColor') searchColor()
   if (id !== 'viewer') setDropper(false)
   byId('center').scrollTop = 0
 }
-for (const id of ['viewer','lab','findColor','showChart','showSheet']) byId(id).onclick = () => view(id)
+for (const id of ['viewer','compare','lab','findColor','showChart','showSheet']) byId(id).onclick = () => view(id)
 function fit() {
   if (!video.videoHeight) return
   byId('preview').style.width = Math.min(stage.clientWidth,stage.clientHeight*video.videoWidth/video.videoHeight)+'px'
@@ -91,8 +98,8 @@ async function load(file,force=false) {
     if (!force) {
       byId('studio').hidden = true
       byId('fileName').textContent = file.name
-      byId('reference').hidden = true
-      byId('still').removeAttribute('src')
+      resetReferences()
+      resetComposition()
       statusText.textContent = 'Leyendo video…'
       video.removeAttribute('src')
       video.load()
@@ -151,6 +158,7 @@ function syncTime() {
   const t = video.currentTime
   byId('time').textContent = clock(t)+'.'+String(Math.floor(t*1000)%1000).padStart(3,'0')+' / '+clock(video.duration)
   byId('scrub').value = t
+  byId('fullSeek').value = t/video.duration
   byId('cursor').style.left = Math.min(99.85,t/video.duration*100)+'%'
 }
 video.ontimeupdate = refresh
@@ -169,9 +177,41 @@ byId('volume').oninput = event => {
   video.volume = Number(event.target.value)
   video.muted = video.volume === 0
 }
-byId('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : byId('player').requestFullscreen()
+const player = byId('player')
+byId('full').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen()
+    else await player.requestFullscreen()
+  } catch {
+    statusText.textContent = 'No se pudo cambiar la pantalla completa.'
+  }
+}
+let idleTimer
+function revealControls() {
+  player.classList.remove('idle')
+  clearTimeout(idleTimer)
+  if (document.fullscreenElement === player && !video.paused) {
+    idleTimer = setTimeout(() => player.classList.add('idle'),2300)
+  }
+}
+player.addEventListener('pointermove',revealControls)
+player.addEventListener('keydown',revealControls)
+video.addEventListener('play',revealControls)
+video.addEventListener('pause',revealControls)
+document.addEventListener('fullscreenchange', () => {
+  revealControls()
+  const full = document.fullscreenElement === player
+  byId('full').title = full ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa (F)'
+  byId('full').setAttribute('aria-pressed',String(full))
+  byId('full').textContent = full ? 'Salir' : '⛶'
+  requestAnimationFrame(fit)
+})
+byId('fullSeek').oninput = event => {
+  video.currentTime = Number(event.target.value)*video.duration
+  syncTime()
+}
 byId('scrub').oninput = event => {
-  if (byId('labView').hidden) view('viewer')
+  if (byId('player').hidden && byId('labView').hidden && byId('compareView').hidden) view('viewer')
   video.currentTime = Number(event.target.value)
   syncTime()
 }
@@ -209,18 +249,22 @@ byId('back').onclick = () => advance(-1)
 byId('forward').onclick = () => advance(1)
 document.onkeydown = event => {
   if (byId('studio').hidden || storageDialog.open || event.ctrlKey || event.altKey || event.metaKey) return
-  if (event.target.matches('select,input:not(#scrub)')) return
+  if (event.key==='Escape' && document.fullscreenElement) {
+    document.exitFullscreen().catch(()=>{})
+    return
+  }
+  if (event.target.matches('select,input:not(#scrub):not(#fullSeek)') && event.key.toLowerCase()!=='f') return
   if (event.key===' ' && event.target.matches('button:focus-visible') && event.target!==byId('play')) return
   const button = {' ':'play',ArrowLeft:'back',ArrowRight:'forward',f:'full',m:'mute'}[event.key.toLowerCase()]
   if (button) {
     event.preventDefault()
-    if (byId('labView').hidden || !['back','forward'].includes(button)) view('viewer')
+    if (byId('player').hidden && (!['back','forward'].includes(button) || (byId('labView').hidden && byId('compareView').hidden))) view('viewer')
     byId(button).click()
   }
 }
 function jump(direction) {
   video.pause()
-  view('viewer')
+  if (byId('player').hidden && byId('compareView').hidden) view('viewer')
   const t = video.currentTime
   const shot = direction===1 ? cuts.find(s=>s.time>t+.002) : cuts.findLast(s=>s.time<t-.002)
   video.currentTime = shot?.time ?? (direction===1 ? video.duration:0)

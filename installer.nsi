@@ -1,6 +1,6 @@
 Unicode true
 Name "Framea"
-OutFile "dist\Framea-0.3.0-Setup-x64.exe"
+OutFile "dist\Framea-0.4.0-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\Framea"
 RequestExecutionLevel user
 Icon "build\icon.ico"
@@ -18,7 +18,7 @@ Section
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortCut "$SMPROGRAMS\Framea.lnk" "$INSTDIR\Framea.exe"
   WriteRegStr HKCU "${UninstallKey}" "DisplayName" "Framea"
-  WriteRegStr HKCU "${UninstallKey}" "DisplayVersion" "0.3.0"
+  WriteRegStr HKCU "${UninstallKey}" "DisplayVersion" "0.4.0"
   WriteRegStr HKCU "${UninstallKey}" "DisplayIcon" "$INSTDIR\Framea.exe"
   WriteRegStr HKCU "${UninstallKey}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd

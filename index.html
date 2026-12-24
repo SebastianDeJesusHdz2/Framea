@@ -27,6 +27,8 @@
 <nav>
 <h3>Herramientas</h3>
 <button id="viewer" class="active">Visor</button>
+<button id="composition">Composición</button>
+<button id="compare">Comparar</button>
 <button id="lab">Laboratorio</button>
 <button id="findColor" disabled>Buscar color</button>
 <button id="showChart" disabled>Color y ritmo</button>
@@ -40,7 +42,8 @@
 </nav>
 <section id="center">
 <div id="player">
-<div id="stage"><div id="preview"><video id="video" muted playsinline preload="auto"></video><div id="grid" hidden></div></div></div>
+<div id="stage"><div id="preview"><video id="video" muted playsinline preload="auto"></video><canvas id="overlay" hidden></canvas></div></div>
+<input type="range" min="0" max="1" step="any" value="0" id="fullSeek" aria-label="Posición en pantalla completa">
 <div class="transport">
 <button id="back" title="Fotograma anterior (←)">❮</button>
 <button id="play" title="Reproducir o pausar (espacio)">▶</button>
@@ -51,6 +54,23 @@
 <input type="range" id="volume" min="0" max="1" step=".05" value="1" title="Volumen">
 <button id="full" title="Pantalla completa (F)">⛶</button>
 </div></div>
+<section id="compareView" hidden>
+<div class="bar"><strong>Comparador</strong>
+<button id="addFrame">＋ Fotograma</button>
+<button id="importPhoto">＋ Foto</button><input hidden id="importFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple>
+<button id="saveComparison">Exportar PNG</button></div>
+<div class="bar"><select id="layout" aria-label="Modo de comparación">
+<option value="pair">Lado a lado</option><option value="split">Deslizador</option>
+<option value="blend">Superposición</option><option value="difference">Diferencia</option>
+<option value="grid4">Cuadrícula 2 × 2</option><option value="grid9">Cuadrícula 3 × 3</option>
+<option value="metrics">Color e iluminación</option></select>
+<label id="mixLabel" hidden><span id="mixName"></span> <input id="mix" type="range" min="0" max="100" value="50"><output id="mixValue">50%</output></label>
+<button id="compareBack" title="Fotograma anterior">❮</button><output id="compareTime"></output><button id="compareNext" title="Fotograma siguiente">❯</button></div>
+<p id="compareHint">Fija un fotograma y desplázate en la línea de tiempo, o importa una foto para compararla con el video.</p>
+<canvas id="comparison" hidden></canvas>
+<div class="bar" id="referenceTools" hidden><strong id="referenceCount"></strong><button id="removeFrame">Quitar selección</button></div>
+<div id="references"></div>
+</section>
 <section id="labView" hidden>
 <div class="bar"><strong>Laboratorio de color</strong><span id="warmth"></span><output id="labTime"></output>
 <button id="labBack" title="Fotograma anterior">❮</button><button id="labNext" title="Fotograma siguiente">❯</button></div>
@@ -85,6 +105,31 @@
 <button id="sheet">Exportar hoja</button></div><div id="contact"></div></div>
 </section>
 <aside>
+<section id="guides" hidden>
+<h3>Composición</h3>
+<label>Guía<select id="guide">
+<option value="none">Sin guía</option><option value="thirds" selected>Regla de tercios</option>
+<option value="golden">Proporción áurea</option><option value="spiral">Espiral áurea</option>
+<option value="symmetry">Simetría</option><option value="diagonal">Diagonales</option>
+<option value="triangle">Triángulos áureos</option><option value="perspective">Punto de fuga</option></select></label>
+<button id="flipGuide" hidden>Girar guía</button>
+<div id="guideSettings">
+<div id="perspectiveHelp" hidden><button id="estimate">Estimar punto de fuga</button><p>Pulsa el video para ajustar el punto.</p></div>
+<label>Color <input type="color" id="guideColor" value="#ffffff"></label>
+<label>Grosor <input id="weight" type="range" min="1" max="6" value="2"></label>
+<label>Opacidad <input id="opacity" type="range" min="5" max="100" value="80"></label>
+</div>
+<label>Encuadre<select id="matte">
+<option value="0">Original</option><option value="2.39">2.39:1</option><option value="1.85">1.85:1</option>
+<option value="1.77777778">16:9</option><option value="1.33333333">4:3</option>
+<option value="1">1:1</option><option value="0.8">4:5</option><option value="0.5625">9:16</option></select></label>
+<h3>Iluminación</h3>
+<select id="light" aria-label="Vista de iluminación"><option value="normal">Original</option><option value="mono">Blanco y negro</option><option value="heat">Mapa de luminosidad</option><option value="false">Falsos colores</option><option value="clip">Avisos de exposición</option></select>
+<p id="lightKey"></p><output id="lightStats"></output>
+<button id="exportGuide" class="primary">Exportar con guías</button>
+<button id="resetGuide">Restablecer</button>
+</section>
+<div id="inspector">
 <h3>Inspector</h3><h2>Fotograma</h2><p id="info"></p>
 <div id="colors" title="Selecciona un color para inspeccionarlo"></div>
 <button id="dropper" aria-pressed="false">Cuentagotas</button>
@@ -97,7 +142,7 @@
 <div id="reference" hidden><img id="still" alt="Referencia"><button id="clear">Quitar referencia</button></div>
 <hr><h3>Video</h3><span id="metadata"></span>
 <label id="manual">FPS para los pasos <input id="fps" type="number" min="1" max="240" value="24" step="any"></label>
-</aside>
+</div></aside>
 </div>
 <section id="timeline">
 <div class="bar"><strong>Línea de tiempo</strong><span id="summary">Analiza el video para ver los cortes</span>
@@ -106,5 +151,5 @@
 <input type="range" min="0" max="1" step="any" value="0" id="scrub" aria-label="Posición del video"></div>
 <div id="ruler"></div>
 </section></div></main>
-<script src="panels.js"></script><script src="cache.js"></script><script src="app.js"></script><script src="player.js"></script><script src="color.js"></script>
+<script src="panels.js"></script><script src="cache.js"></script><script src="app.js"></script><script src="player.js"></script><script src="color.js"></script><script src="compare.js"></script><script src="composition.js"></script>
 </html>

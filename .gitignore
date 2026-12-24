@@ -9,3 +9,6 @@
 *.mov
 *.env
 /dist/*-Setup-x64.exe
+/.framea-data/
+/dist/.framea-data/
+/.local-install/

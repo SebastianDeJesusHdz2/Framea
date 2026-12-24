@@ -24,6 +24,8 @@ function refresh() {
   byId('info').textContent = video.videoWidth+' × '+video.videoHeight
   const {colors} = measure(pixels(video))
   showPalette(colors)
+  refreshComparison()
+  refreshOverlay()
   if (!byId('labView').hidden) drawScopes()
 }
 byId('choose').onclick = byId('open').onclick = () => byId('file').click()
@@ -36,16 +38,10 @@ window.ondrop = event => {
   event.preventDefault()
   load(event.dataTransfer.files[0])
 }
-byId('thirds').onchange = event => byId('grid').hidden = !event.target.checked
-byId('clear').onclick = () => byId('reference').hidden = true
 function capture(source,width) {
   const out = canvas(width,Math.max(1,Math.round(width*source.videoHeight/source.videoWidth)))
   out.getContext('2d').drawImage(source,0,0,out.width,out.height)
   return out
-}
-byId('pin').onclick = () => {
-  byId('still').src = capture(video,640).toDataURL()
-  byId('reference').hidden = false
 }
 function download(out,name) {
   out.toBlob(blob => {

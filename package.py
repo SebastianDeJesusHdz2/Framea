@@ -11,9 +11,9 @@ parser.add_argument('--runtime', type=Path, help='Bare AppImage type 2 runtime f
 args = parser.parse_args()
 dist = Path('dist')
 dist.mkdir(exist_ok=True)
-assets = ['index.html', 'style.css', 'panels.js', 'player.js', 'color.js', 'cache.js', 'app.js', 'icon.png']
+assets = ['index.html', 'style.css', 'panels.js', 'player.js', 'color.js', 'compare.js', 'composition.js', 'cache.js', 'app.js', 'icon.png']
 for system in ('Windows', 'Linux'):
-    with ZipFile(dist / f'Framea-0.3.0-{system}.zip','w',ZIP_DEFLATED) as archive:
+    with ZipFile(dist / f'Framea-0.4.0-{system}.zip','w',ZIP_DEFLATED) as archive:
         for name in assets:
             archive.write(name, 'Framea.html' if name == 'index.html' else name)
         if system == 'Windows':
@@ -43,7 +43,7 @@ if args.electron and args.runtime:
     subprocess.run(['mksquashfs',root,squash,'-noappend','-all-root','-no-xattrs',
                     '-comp','zstd','-Xcompression-level','10','-b','1M','-no-progress',
                     '-processors','3'],check=True)
-    target = dist/'Framea-0.3.0-x86_64.AppImage'
+    target = dist/'Framea-0.4.0-x86_64.AppImage'
     with target.open('wb') as dest, squash.open('rb') as source:
         dest.write(args.runtime.read_bytes())
         shutil.copyfileobj(source,dest)
