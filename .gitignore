@@ -1,6 +1,7 @@
 /build/
 /node_modules/
 *.AppImage
+/dist/*-Windows-x64.zip
 *.log
 *.mp4
 *.webm
