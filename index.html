@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src blob:; script-src 'self'; style-src 'self'">
+<title>Estudio de video</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<header><img src="icon.png" width="40" alt=""><strong id="fileName">Estudio de video</strong>
+<button id="open">Abrir video</button><input hidden type="file" id="file" accept="video/*,.mkv,.mov"></header>
+<main>
+<section id="empty">
+<img src="icon.png" width="108" alt="">
+<h1>Descubre cómo está filmada una escena</h1>
+<p>Arrastra un video aquí para explorar sus planos, colores y ritmo.</p>
+<button class="primary" id="choose">Seleccionar video</button>
+<p>Procesamiento local · MP4 y WebM compatibles con tu equipo</p>
+</section>
+<p id="status" role="status"></p>
+<div hidden id="studio">
+<div class="workspace">
+<div id="preview"><video id="video" controls muted playsinline preload="auto"></video><div id="grid" hidden></div></div>
+<aside>
+<h2>Fotograma</h2><p id="info"></p>
+<div id="colors"></div>
+<label><input type="checkbox" id="thirds"> Regla de tercios</label>
+<button id="save">Exportar PNG original</button>
+<button id="pin">Fijar para comparar</button>
+<div id="reference" hidden><img id="still" alt="Referencia"><button id="clear">Quitar referencia</button></div>
+</aside>
+</div>
+<div class="bar">
+<label>Muestreo <select id="step"><option value="0">Automático</option><option value="0.25">0.25 s</option><option value="0.5">0.5 s</option><option value="1">1 s</option><option value="5">5 s</option></select></label>
+<label>Cortes <select id="threshold"><option value=".24">Marcados</option><option selected value=".15">Normales</option><option value=".08">Sutiles</option></select></label>
+<button class="primary" id="analyze">Analizar video</button>
+<progress id="progress" hidden></progress>
+</div>
+<div hidden id="results">
+<div id="chart" title="Pulsa para ir al video"></div>
+<div class="bar"><button id="previous">Anterior</button><span id="page"></span><button id="next">Siguiente</button>
+<label><input type="checkbox" id="motion"> Mayor movimiento primero</label>
+<button id="report">Exportar gráfica</button><button id="sheet">Exportar hoja</button></div>
+<div id="contact"></div>
+</div>
+</div></main>
+<script src="panels.js"></script><script src="app.js"></script>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "framea",
+  "version": "0.1.0",
+  "description": "Estudio local de video",
+  "main": "main.js",
+  "scripts": { "start": "electron ." },
+  "devDependencies": { "electron": "45.6.1" }
+}

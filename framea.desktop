@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Framea
+Comment=Analiza planos y colores de videos locales
+Exec=framea
+Icon=framea
+Terminal=false
+Categories=AudioVideo;Video;
+StartupWMClass=framea

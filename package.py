@@ -1,0 +1,47 @@
+"""Build portable archives and optionally a Linux AppImage using local tools."""
+import argparse
+from pathlib import Path
+import shutil
+import subprocess
+from zipfile import ZipFile, ZIP_DEFLATED
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--electron', type=Path, help='Extracted Linux x64 Electron distribution')
+parser.add_argument('--runtime', type=Path, help='Bare AppImage type 2 runtime for x86_64')
+args = parser.parse_args()
+dist = Path('dist')
+dist.mkdir(exist_ok=True)
+assets = ['index.html', 'style.css', 'panels.js', 'app.js', 'icon.png']
+for system in ('Windows', 'Linux'):
+    with ZipFile(dist / f'Framea-0.1.0-{system}.zip','w',ZIP_DEFLATED) as archive:
+        for name in assets:
+            archive.write(name, 'Framea.html' if name == 'index.html' else name)
+        if system == 'Windows':
+            archive.writestr('Abrir Framea.cmd', '@echo off\r\nstart "" "%~dp0Framea.html"\r\n')
+        else:
+            archive.writestr('abrir.sh', '#!/bin/sh\nexec xdg-open "$(dirname "$0")/Framea.html"\n')
+
+if args.electron and args.runtime:
+    root = Path('build/Framea.AppDir')
+    if root.exists():
+        shutil.rmtree(root)
+    shutil.copytree(args.electron,root/'usr/lib/framea')
+    app = root/'usr/lib/framea/resources/app'
+    app.mkdir()
+    for name in assets + ['main.js','package.json']:
+        shutil.copy(name,app)
+    shutil.copy('framea.desktop',root)
+    shutil.copy('icon.png',root/'framea.png')
+    (root/'.DirIcon').symlink_to('framea.png')
+    launcher = root/'AppRun'
+    launcher.write_text('#!/bin/sh\nexec "$APPDIR/usr/lib/framea/electron" --class=framea --name=framea "$@"\n')
+    launcher.chmod(0o755)
+    squash = Path('build/image.squashfs')
+    subprocess.run(['mksquashfs',root,squash,'-noappend','-all-root','-no-xattrs',
+                    '-comp','zstd','-Xcompression-level','16','-b','1M','-no-progress',
+                    '-processors','3'],check=True)
+    target = dist/'Framea-0.1.0-x86_64.AppImage'
+    with target.open('wb') as dest, squash.open('rb') as source:
+        dest.write(args.runtime.read_bytes())
+        shutil.copyfileobj(source,dest)
+    target.chmod(0o755)

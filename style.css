@@ -1,0 +1,34 @@
+* { box-sizing:border-box }
+body { margin:0; background:#0e1014; color:#eef1f7; font:15px system-ui,sans-serif; accent-color:#a3f7cd }
+header, .bar, #colors { display:flex; align-items:center; gap:14px }
+header { padding:14px 4%; border-bottom:1px solid #282c35 }
+strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:auto }
+main { width:92%; max-width:1200px; margin:20px auto }
+#empty { text-align:center; padding:11vh 16px; border:2px dashed #383c44; border-radius:24px; margin-top:7vh }
+h1 { font-size:clamp(25px,3vw,42px); letter-spacing:-1px }
+h2 { margin:0; font-size:20px }
+p, label, span { color:#b5bdcd; line-height:1.6 }
+#status { color:#a3f7cd }
+button,select { border:1px solid #363c47; background:#22262e; padding:10px 15px; border-radius:10px; color:inherit; font:inherit; cursor:pointer; white-space:nowrap }
+button:hover,select:hover { border-color:#a3f7cd }
+button:disabled { opacity:.45; cursor:default }
+.primary { background:#a3f7cd; color:#10231b; font-weight:650 }
+#choose { margin:16px; padding:15px 28px }
+.workspace { display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:20px; align-items:start }
+#preview { position:relative; margin:auto; width:100%; background:#050608; border-radius:14px; overflow:hidden }
+video { display:block; width:100%; max-height:65vh }
+#grid { pointer-events:none; position:absolute; inset:33.333%; outline:1px solid #ffffffaa }
+#grid:before,#grid:after { content:""; position:absolute; border:solid #ffffffaa }
+#grid:before { inset:-100% 0; border-width:0 1px }
+#grid:after { inset:0 -100%; border-width:1px 0 }
+aside { background:#17191f; border-radius:16px; padding:20px; display:grid; gap:15px }
+aside p { margin:0 }
+#colors { gap:0; overflow:hidden; border-radius:8px }
+#colors div { flex:1; height:44px }
+#still,svg { display:block; width:100%; height:auto }
+#still { margin-bottom:10px }
+.bar { margin:22px 0; flex-wrap:wrap }
+.bar label:last-of-type { margin-right:auto }
+#chart, g[data-index] { cursor:pointer }
+g[data-index]:hover { opacity:.8 }
+@media(max-width:800px) { .workspace { grid-template-columns:1fr } }

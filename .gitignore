@@ -1,0 +1,9 @@
+/build/
+/node_modules/
+*.AppImage
+*.log
+*.mp4
+*.webm
+*.mkv
+*.mov
+*.env
