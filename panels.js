@@ -6,7 +6,7 @@ function clock(seconds) {
   return parts.map(n => String(n).padStart(2, '0')).join(':')
 }
 
-function measure(data, previous) {
+function measure(data, previous, extended=false) {
   const bins = new Map()
   let change = 0
   for (let i = 0; i < data.length; i += 4) {
@@ -22,9 +22,11 @@ function measure(data, previous) {
       for (let j = i; j < i+3; j++) change += Math.abs(data[j] - previous[j])
     }
   }
-  const colors = [...bins.values()].sort((a,b) => b[3]-a[3]).slice(0,5)
+  const ranked = [...bins.values()].sort((a,b) => b[3]-a[3])
+  const palette = ranked.slice(0,extended ? 40 : 5)
+    .filter((bin,i) => i<5 || bin[3]>=data.length/400)
     .map(bin => '#' + bin.slice(0,3).map(n => Math.round(n/bin[3]).toString(16).padStart(2,'0')).join(''))
-  return {colors, change: change / (data.length / 4 * 3 * 255)}
+  return {colors:palette.slice(0,5), visible:extended ? palette : undefined, change: change / (data.length / 4 * 3 * 255)}
 }
 
 function shots(samples, threshold) {

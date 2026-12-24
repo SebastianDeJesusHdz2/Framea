@@ -5,14 +5,18 @@ let fileKey, busy = false, converted = false, metadata = {}
 let timestamps, cuts = [], renderId = 0
 
 function view(id) {
-  for (const [button,panel] of [['viewer','player'],['showChart','graphView'],['showSheet','sheetView']]) {
+  for (const [button,panel] of [['viewer','player'],['lab','labView'],['findColor','searchView'],['showChart','graphView'],['showSheet','sheetView']]) {
     byId(button).classList.toggle('active',button===id)
     byId(panel).hidden = button!==id
   }
   if (id !== 'viewer') video.pause()
   else fit()
+  if (id === 'lab') drawScopes()
+  if (id === 'findColor') searchColor()
+  if (id !== 'viewer') setDropper(false)
+  byId('center').scrollTop = 0
 }
-for (const id of ['viewer','showChart','showSheet']) byId(id).onclick = () => view(id)
+for (const id of ['viewer','lab','findColor','showChart','showSheet']) byId(id).onclick = () => view(id)
 function fit() {
   if (!video.videoHeight) return
   byId('preview').style.width = Math.min(stage.clientWidth,stage.clientHeight*video.videoWidth/video.videoHeight)+'px'
@@ -32,6 +36,8 @@ function resetResults() {
   byId('chart').replaceChildren()
   byId('contact').replaceChildren()
   drawTimeline()
+  updateColorAnalysis()
+  setDropper(false)
 }
 function cacheKey() {
   return [fileKey,converted,byId('step').value,video.duration].join('|')
@@ -153,7 +159,7 @@ function togglePlay() {
   if (video.paused) video.play().catch(()=>{statusText.textContent='No se pudo reproducir.'})
   else video.pause()
 }
-byId('play').onclick = video.onclick = togglePlay
+byId('play').onclick = togglePlay
 video.onplay = () => {byId('play').textContent = 'Ⅱ'}
 video.onpause = () => {byId('play').textContent = '▶'}
 byId('speed').onchange = event => video.playbackRate = parseFloat(event.target.value)
@@ -165,7 +171,7 @@ byId('volume').oninput = event => {
 }
 byId('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : byId('player').requestFullscreen()
 byId('scrub').oninput = event => {
-  view('viewer')
+  if (byId('labView').hidden) view('viewer')
   video.currentTime = Number(event.target.value)
   syncTime()
 }
@@ -203,12 +209,12 @@ byId('back').onclick = () => advance(-1)
 byId('forward').onclick = () => advance(1)
 document.onkeydown = event => {
   if (byId('studio').hidden || storageDialog.open || event.ctrlKey || event.altKey || event.metaKey) return
-  if (event.target.matches('select,input:not([type=range])')) return
+  if (event.target.matches('select,input:not(#scrub)')) return
   if (event.key===' ' && event.target.matches('button:focus-visible') && event.target!==byId('play')) return
   const button = {' ':'play',ArrowLeft:'back',ArrowRight:'forward',f:'full',m:'mute'}[event.key.toLowerCase()]
   if (button) {
     event.preventDefault()
-    view('viewer')
+    if (byId('labView').hidden || !['back','forward'].includes(button)) view('viewer')
     byId(button).click()
   }
 }

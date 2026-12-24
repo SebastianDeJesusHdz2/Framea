@@ -27,6 +27,8 @@
 <nav>
 <h3>Herramientas</h3>
 <button id="viewer" class="active">Visor</button>
+<button id="lab">Laboratorio</button>
+<button id="findColor" disabled>Buscar color</button>
 <button id="showChart" disabled>Color y ritmo</button>
 <button id="showSheet" disabled>Planos</button>
 <hr>
@@ -49,6 +51,34 @@
 <input type="range" id="volume" min="0" max="1" step=".05" value="1" title="Volumen">
 <button id="full" title="Pantalla completa (F)">⛶</button>
 </div></div>
+<section id="labView" hidden>
+<div class="bar"><strong>Laboratorio de color</strong><span id="warmth"></span><output id="labTime"></output>
+<button id="labBack" title="Fotograma anterior">❮</button><button id="labNext" title="Fotograma siguiente">❯</button></div>
+<div class="scopePair">
+<div class="scope"><canvas id="detail" title="Pulsa un píxel para tomar su color"></canvas></div>
+<div class="scope"><select id="scopeMode" aria-label="Instrumento de color">
+<option value="rgb">Histograma RGB</option><option value="luma">Histograma de luma</option>
+<option value="wave">Forma de onda</option><option value="hue">Rueda cromática</option><option value="vector">Vectorscopio</option></select>
+<canvas id="scope" width="512" height="256"></canvas><small id="legend"></small></div>
+</div>
+<div class="bar probe"><input type="color" id="picked" value="#9df5ca" aria-label="Color seleccionado">
+<button id="hex"></button><button id="rgb"></button><button id="hsl"></button>
+<button id="match" disabled>Buscar en video</button></div>
+<div class="bar"><strong>Film Barcode</strong><select id="stripeMode" aria-label="Color de cada franja"><option value="average">Promedio</option><option value="dominant">Dominante</option></select>
+<button id="exportBar" disabled>Exportar PNG</button></div>
+<p id="barHint">Analiza el video para ver su recorrido de color.</p>
+<canvas id="barcode" hidden title="Pulsa una franja para ver su fotograma"></canvas>
+<div id="barScale"></div>
+</section>
+<section id="searchView" hidden>
+<h2>Buscar por color</h2>
+<div class="bar"><input type="color" id="targetColor" aria-label="Color de búsqueda">
+<output id="targetHex"></output>
+<select id="rangeMode" aria-label="Colores incluidos"><option value="visible">Colores visibles</option><option value="all">Paleta completa</option><option value="first">Solo dominante</option></select>
+<label>Tolerancia <input type="range" id="tolerance" min="0" max="100" value="12"><output id="percent"></output></label></div>
+<div class="bar"><strong id="found"></strong><button id="less">Anterior</button><button id="more">Siguiente</button></div>
+<div id="hits"></div>
+</section>
 <div id="graphView" hidden><div id="chart" title="Pulsa para ir al video"></div><button id="report">Exportar gráfica</button></div>
 <div id="sheetView" hidden><div class="bar"><button id="previous">Anterior</button><span id="page"></span><button id="next">Siguiente</button>
 <label><input type="checkbox" id="motion"> Mayor movimiento primero</label>
@@ -56,7 +86,11 @@
 </section>
 <aside>
 <h3>Inspector</h3><h2>Fotograma</h2><p id="info"></p>
-<div id="colors"></div>
+<div id="colors" title="Selecciona un color para inspeccionarlo"></div>
+<button id="dropper" aria-pressed="false">Cuentagotas</button>
+<div id="paletteActions">
+<select id="format" aria-label="Formato de paleta"><option>PNG</option><option>GPL</option><option>JSON</option><option>CSS</option><option>TRES</option></select>
+<button id="paletteSave">Paleta ↓</button></div>
 <label><input type="checkbox" id="thirds"> Regla de tercios</label>
 <button id="save">Exportar PNG</button>
 <button id="pin">Fijar referencia</button>
@@ -72,5 +106,5 @@
 <input type="range" min="0" max="1" step="any" value="0" id="scrub" aria-label="Posición del video"></div>
 <div id="ruler"></div>
 </section></div></main>
-<script src="panels.js"></script><script src="cache.js"></script><script src="app.js"></script><script src="player.js"></script>
+<script src="panels.js"></script><script src="cache.js"></script><script src="app.js"></script><script src="player.js"></script><script src="color.js"></script>
 </html>

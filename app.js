@@ -23,8 +23,8 @@ function refresh() {
   if (video.readyState < 2) return
   byId('info').textContent = video.videoWidth+' × '+video.videoHeight
   const {colors} = measure(pixels(video))
-  byId('colors').innerHTML = '<svg preserveAspectRatio="none" viewBox="0 0 '+colors.length+' 1">'+
-    colors.map((color,i)=>rect(i,0,1,1,color).replace('/>','><title>'+color+'</title></rect>')).join('')+'</svg>'
+  showPalette(colors)
+  if (!byId('labView').hidden) drawScopes()
 }
 byId('choose').onclick = byId('open').onclick = () => byId('file').click()
 byId('file').onchange = event => {
@@ -53,12 +53,15 @@ function download(out,name) {
       statusText.textContent = 'No se pudo generar el PNG.'
       return
     }
-    const link = document.createElement('a')
-    link.download = name+'.png'
-    link.href = URL.createObjectURL(blob)
-    link.click()
-    setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+    saveFile(blob,name+'.png')
   })
+}
+function saveFile(blob,name) {
+  const link = document.createElement('a')
+  link.download = name
+  link.href = URL.createObjectURL(blob)
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
 byId('save').onclick = () => download(capture(video,video.videoWidth),'fotograma-'+Math.round(video.currentTime*1000))
 async function exportPanel(id,name) {
@@ -92,6 +95,7 @@ function update() {
   page = 0
   byId('showChart').disabled = byId('showSheet').disabled = false
   drawTimeline()
+  updateColorAnalysis()
   byId('chart').innerHTML = overview(samples,list,video.duration)
   renderPage()
 }
@@ -165,7 +169,7 @@ byId('analyze').onclick = async () => {
       }
       const data = pixels(source)
       const image = capture(source,Math.min(368,Math.round(240*source.videoWidth/source.videoHeight)||1))
-      batch.push({time,...measure(data,previous),image:image.toDataURL('image/jpeg',.78)})
+      batch.push({time,average:averageColor(data),...measure(data,previous,true),image:image.toDataURL('image/jpeg',.78)})
       previous = data
       progress.value = (i+1)/total
       statusText.textContent = 'Analizando '+(i+1)+' de '+total+' muestras · cada '+step.toFixed(2)+' s'
