@@ -8,3 +8,4 @@
 *.mkv
 *.mov
 *.env
+/dist/*-Setup-x64.exe

@@ -19,48 +19,12 @@ function pixels(source) {
   return ctx.getImageData(0,0,64,36).data
 }
 function refresh() {
-  if (video.readyState < 2 || running) return
-  byId('info').textContent = clock(video.currentTime)+' / '+clock(video.duration)+' · '+video.videoWidth+' × '+video.videoHeight
+  syncTime()
+  if (video.readyState < 2) return
+  byId('info').textContent = video.videoWidth+' × '+video.videoHeight
   const {colors} = measure(pixels(video))
-  byId('colors').innerHTML = '<svg viewBox="0 0 '+colors.length+' 1">'+
+  byId('colors').innerHTML = '<svg preserveAspectRatio="none" viewBox="0 0 '+colors.length+' 1">'+
     colors.map((color,i)=>rect(i,0,1,1,color).replace('/>','><title>'+color+'</title></rect>')).join('')+'</svg>'
-}
-function fit() {
-  if (video.videoHeight) byId('preview').style.maxWidth = (innerHeight*.65*video.videoWidth/video.videoHeight)+'px'
-}
-window.onresize = fit
-video.ontimeupdate = refresh
-video.onseeked = refresh
-video.onloadeddata = () => {
-  if (!Number.isFinite(video.duration) || !video.videoWidth) {
-    statusText.textContent = 'Se necesita un video con duración definida.'
-    return
-  }
-  byId('studio').hidden = false
-  byId('empty').hidden = true
-  statusText.textContent = ''
-  fit()
-  refresh()
-}
-video.onerror = () => {
-  statusText.textContent = 'No se pudo decodificar este archivo. Prueba un MP4 H.264 o WebM VP9.'
-  byId('studio').hidden = true
-  byId('empty').hidden = false
-}
-function load(file) {
-  if (!file || running) return
-  video.pause()
-  if (video.src) URL.revokeObjectURL(video.src)
-  byId('fileName').textContent = file.name
-  for (const id of ['studio','results','reference']) byId(id).hidden = true
-  byId('still').removeAttribute('src')
-  byId('contact').replaceChildren()
-  byId('chart').replaceChildren()
-  samples = []
-  list = []
-  selected = null
-  statusText.textContent = 'Abriendo video…'
-  video.src = URL.createObjectURL(file)
 }
 byId('choose').onclick = byId('open').onclick = () => byId('file').click()
 byId('file').onchange = event => {
@@ -126,7 +90,8 @@ function update() {
   list = shots(samples,Number(byId('threshold').value))
   if (byId('motion').checked) list.sort((a,b)=>b.motion-a.motion)
   page = 0
-  byId('results').hidden = false
+  byId('showChart').disabled = byId('showSheet').disabled = false
+  drawTimeline()
   byId('chart').innerHTML = overview(samples,list,video.duration)
   renderPage()
 }
@@ -135,6 +100,7 @@ byId('previous').onclick = () => { page--; renderPage() }
 byId('next').onclick = () => { page++; renderPage() }
 byId('chart').onclick = event => {
   const box = event.currentTarget.getBoundingClientRect()
+  view('viewer')
   video.currentTime = Math.min(1,Math.max(0,((event.clientX-box.left)/box.width*1200-32)/1136))*video.duration
 }
 function selectShot(event) {
@@ -144,7 +110,7 @@ function selectShot(event) {
   video.pause()
   video.currentTime = selected.time
   renderPage()
-  byId('preview').scrollIntoView({block:'center'})
+  view('viewer')
 }
 byId('contact').onclick = selectShot
 byId('contact').onkeydown = event => {
@@ -164,7 +130,7 @@ function seek(source,time) {
   })
 }
 byId('analyze').onclick = async () => {
-  if (running) { cancelled = true; return }
+  if (running || busy) return
   running = true
   cancelled = false
   video.pause()
@@ -172,7 +138,8 @@ byId('analyze').onclick = async () => {
   progress.hidden = false
   progress.value = 0
   byId('open').disabled = byId('step').disabled = true
-  byId('analyze').textContent = 'Cancelar'
+  byId('stop').hidden = false
+  byId('convert').disabled = byId('analyze').disabled = true
   const source = document.createElement('video')
   source.muted = true
   source.preload = 'auto'
@@ -182,9 +149,11 @@ byId('analyze').onclick = async () => {
   const batch = []
   let previous
   try {
+    if (await restore() || cancelled) return
     await new Promise((resolve,reject) => {
-      source.onloadeddata = resolve
-      source.onerror = reject
+      const timeout = setTimeout(reject,15000)
+      source.onloadeddata = () => { clearTimeout(timeout); resolve() }
+      source.onerror = () => { clearTimeout(timeout); reject() }
       source.src = video.src
     })
     for (let i=0;i<total;i++) {
@@ -204,6 +173,10 @@ byId('analyze').onclick = async () => {
     samples = batch
     update()
     statusText.textContent = total+' muestras · intervalo de '+step.toFixed(2)+' s · Cortes estimados'
+    if (remember.checked && fileKey) {
+      const saved = await storeAnalysis(cacheKey(),batch).catch(()=>false)
+      if (!saved) statusText.textContent = 'Análisis listo · No se pudo guardar en caché'
+    }
   } catch {
     statusText.textContent = 'No se pudo completar el análisis. Prueba otro formato de video.'
   } finally {
@@ -212,7 +185,8 @@ byId('analyze').onclick = async () => {
     running = false
     progress.hidden = true
     byId('open').disabled = byId('step').disabled = false
-    byId('analyze').textContent = 'Analizar video'
+    byId('stop').hidden = true
+    byId('convert').disabled = byId('analyze').disabled = false
     refresh()
   }
 }

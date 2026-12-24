@@ -1,3 +1,4 @@
+require('./media')
 const {app,BrowserWindow,session} = require('electron')
 const path = require('node:path')
 
@@ -9,10 +10,10 @@ app.whenReady().then(() => {
   session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*']},
     (_details,reply) => reply({cancel:true}))
   const window = new BrowserWindow({
-    width:1280, height:860, minWidth:640, minHeight:480,
+    width:1360, height:900, minWidth:900, minHeight:640,
     backgroundColor:'#0e1014', icon:path.join(__dirname,'icon.png'),
     title:'Estudio de video',
-    webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}
+    webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true,nodeIntegration:false}
   })
   window.removeMenu()
   window.webContents.setWindowOpenHandler(()=>({action:'deny'}))

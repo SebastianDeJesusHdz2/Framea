@@ -2,46 +2,75 @@
 <html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src blob:; script-src 'self'; style-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src blob: file:; script-src 'self'; style-src 'self'">
 <title>Estudio de video</title>
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
-<header><img src="icon.png" width="40" alt=""><strong id="fileName">Estudio de video</strong>
-<button id="open">Abrir video</button><input hidden type="file" id="file" accept="video/*,.mkv,.mov"></header>
+<header><img src="icon.png" width="36" alt=""><strong id="fileName">Estudio de video</strong>
+<span id="status" role="status"></span><progress id="progress" hidden></progress>
+<button id="stop" hidden>Cancelar</button><button id="cache">Caché</button>
+<button id="open">＋ Abrir video</button><input hidden type="file" id="file" accept="video/*,.mkv,.mov,.avi,.mxf,.ts,.flv,.wmv,.m4v"></header>
+<dialog id="storage"><h2>Análisis locales</h2><p id="usage"></p>
+<p>Se guardan miniaturas y mediciones en este equipo. Al llegar a 256 MB se eliminan los análisis más antiguos.</p>
+<label><input type="checkbox" id="remember" checked> Recordar análisis</label>
+<div class="bar"><button id="purge">Vaciar caché</button><button id="close">Cerrar</button></div></dialog>
 <main>
 <section id="empty">
-<img src="icon.png" width="108" alt="">
-<h1>Descubre cómo está filmada una escena</h1>
-<p>Arrastra un video aquí para explorar sus planos, colores y ritmo.</p>
+<img src="icon.png" width="96" alt="">
+<h1>Explora el color y el ritmo de una escena</h1>
+<p>Arrastra un video aquí o abre un archivo de tu equipo.</p>
 <button class="primary" id="choose">Seleccionar video</button>
-<p>Procesamiento local · MP4 y WebM compatibles con tu equipo</p>
+<p id="formats">MP4 · WebM · Procesamiento local</p>
 </section>
-<p id="status" role="status"></p>
 <div hidden id="studio">
 <div class="workspace">
-<div id="preview"><video id="video" controls muted playsinline preload="auto"></video><div id="grid" hidden></div></div>
+<nav>
+<h3>Herramientas</h3>
+<button id="viewer" class="active">Visor</button>
+<button id="showChart" disabled>Color y ritmo</button>
+<button id="showSheet" disabled>Planos</button>
+<hr>
+<h3>Análisis</h3>
+<label>Muestreo<select id="step"><option value="0">Automático</option><option value="0.25">0.25 s</option><option value="0.5">0.5 s</option><option value="1">1 s</option><option value="5">5 s</option></select></label>
+<label>Cortes<select id="threshold"><option value=".24">Marcados</option><option selected value=".15">Normales</option><option value=".08">Sutiles</option></select></label>
+<button class="primary" id="analyze">Analizar video</button>
+<button id="convert" hidden title="Crear una copia temporal compatible si falla el audio o la imagen">Usar FFmpeg</button>
+</nav>
+<section id="center">
+<div id="player">
+<div id="stage"><div id="preview"><video id="video" muted playsinline preload="auto"></video><div id="grid" hidden></div></div></div>
+<div class="transport">
+<button id="back" title="Fotograma anterior (←)">❮</button>
+<button id="play" title="Reproducir o pausar (espacio)">▶</button>
+<button id="forward" title="Fotograma siguiente (→)">❯</button>
+<output id="time"></output>
+<select id="speed" title="Velocidad"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option><option>4×</option></select>
+<button id="mute" title="Activar o silenciar audio (M)">Sin audio</button>
+<input type="range" id="volume" min="0" max="1" step=".05" value="1" title="Volumen">
+<button id="full" title="Pantalla completa (F)">⛶</button>
+</div></div>
+<div id="graphView" hidden><div id="chart" title="Pulsa para ir al video"></div><button id="report">Exportar gráfica</button></div>
+<div id="sheetView" hidden><div class="bar"><button id="previous">Anterior</button><span id="page"></span><button id="next">Siguiente</button>
+<label><input type="checkbox" id="motion"> Mayor movimiento primero</label>
+<button id="sheet">Exportar hoja</button></div><div id="contact"></div></div>
+</section>
 <aside>
-<h2>Fotograma</h2><p id="info"></p>
+<h3>Inspector</h3><h2>Fotograma</h2><p id="info"></p>
 <div id="colors"></div>
 <label><input type="checkbox" id="thirds"> Regla de tercios</label>
-<button id="save">Exportar PNG original</button>
-<button id="pin">Fijar para comparar</button>
+<button id="save">Exportar PNG</button>
+<button id="pin">Fijar referencia</button>
 <div id="reference" hidden><img id="still" alt="Referencia"><button id="clear">Quitar referencia</button></div>
+<hr><h3>Video</h3><span id="metadata"></span>
+<label id="manual">FPS para los pasos <input id="fps" type="number" min="1" max="240" value="24" step="any"></label>
 </aside>
 </div>
-<div class="bar">
-<label>Muestreo <select id="step"><option value="0">Automático</option><option value="0.25">0.25 s</option><option value="0.5">0.5 s</option><option value="1">1 s</option><option value="5">5 s</option></select></label>
-<label>Cortes <select id="threshold"><option value=".24">Marcados</option><option selected value=".15">Normales</option><option value=".08">Sutiles</option></select></label>
-<button class="primary" id="analyze">Analizar video</button>
-<progress id="progress" hidden></progress>
-</div>
-<div hidden id="results">
-<div id="chart" title="Pulsa para ir al video"></div>
-<div class="bar"><button id="previous">Anterior</button><span id="page"></span><button id="next">Siguiente</button>
-<label><input type="checkbox" id="motion"> Mayor movimiento primero</label>
-<button id="report">Exportar gráfica</button><button id="sheet">Exportar hoja</button></div>
-<div id="contact"></div>
-</div>
-</div></main>
-<script src="panels.js"></script><script src="app.js"></script>
+<section id="timeline">
+<div class="bar"><strong>Línea de tiempo</strong><span id="summary">Analiza el video para ver los cortes</span>
+<button id="prevCut" disabled>‹ Corte</button><button id="nextCut" disabled>Corte ›</button></div>
+<div id="track"><canvas id="film"></canvas><i id="cursor"></i>
+<input type="range" min="0" max="1" step="any" value="0" id="scrub" aria-label="Posición del video"></div>
+<div id="ruler"></div>
+</section></div></main>
+<script src="panels.js"></script><script src="cache.js"></script><script src="app.js"></script><script src="player.js"></script>
 </html>

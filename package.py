@@ -11,9 +11,9 @@ parser.add_argument('--runtime', type=Path, help='Bare AppImage type 2 runtime f
 args = parser.parse_args()
 dist = Path('dist')
 dist.mkdir(exist_ok=True)
-assets = ['index.html', 'style.css', 'panels.js', 'app.js', 'icon.png']
+assets = ['index.html', 'style.css', 'panels.js', 'player.js', 'cache.js', 'app.js', 'icon.png']
 for system in ('Windows', 'Linux'):
-    with ZipFile(dist / f'Framea-0.1.0-{system}.zip','w',ZIP_DEFLATED) as archive:
+    with ZipFile(dist / f'Framea-0.2.0-{system}.zip','w',ZIP_DEFLATED) as archive:
         for name in assets:
             archive.write(name, 'Framea.html' if name == 'index.html' else name)
         if system == 'Windows':
@@ -22,13 +22,16 @@ for system in ('Windows', 'Linux'):
             archive.writestr('abrir.sh', '#!/bin/sh\nexec xdg-open "$(dirname "$0")/Framea.html"\n')
 
 if args.electron and args.runtime:
+    for name in ('ffmpeg','ffprobe','LICENSE.txt'):
+        if not (args.electron / 'resources/tools' / name).is_file():
+            parser.error('Faltan las herramientas FFmpeg en resources/tools')
     root = Path('build/Framea.AppDir')
     if root.exists():
         shutil.rmtree(root)
     shutil.copytree(args.electron,root/'usr/lib/framea')
     app = root/'usr/lib/framea/resources/app'
     app.mkdir()
-    for name in assets + ['main.js','package.json']:
+    for name in assets + ['main.js', 'media.js', 'preload.js','package.json']:
         shutil.copy(name,app)
     shutil.copy('framea.desktop',root)
     shutil.copy('icon.png',root/'framea.png')
@@ -38,9 +41,9 @@ if args.electron and args.runtime:
     launcher.chmod(0o755)
     squash = Path('build/image.squashfs')
     subprocess.run(['mksquashfs',root,squash,'-noappend','-all-root','-no-xattrs',
-                    '-comp','zstd','-Xcompression-level','16','-b','1M','-no-progress',
+                    '-comp','zstd','-Xcompression-level','10','-b','1M','-no-progress',
                     '-processors','3'],check=True)
-    target = dist/'Framea-0.1.0-x86_64.AppImage'
+    target = dist/'Framea-0.2.0-x86_64.AppImage'
     with target.open('wb') as dest, squash.open('rb') as source:
         dest.write(args.runtime.read_bytes())
         shutil.copyfileobj(source,dest)

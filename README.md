@@ -1,22 +1,30 @@
-# Framea 0.1.0
+# Framea 0.2.0
 
 Estudia el color, el ritmo de montaje y la composición de tus videos. El análisis funciona en tu equipo, sin registro, suscripciones ni servicios externos.
 
-![Estudio de video con regla de tercios y paleta del fotograma](docs/estudio.png)
+![Visor, inspector de fotogramas y línea de tiempo con miniaturas y cortes](docs/estudio.png)
 
 ## Descarga y uso
 
 | Plataforma | Cómo abrir |
 | --- | --- |
-| [Windows x64 de escritorio](https://github.com/SebastianDeJesusHdz2/Framea/releases/download/v0.1.0/Framea-0.1.0-Windows-x64.zip) | Extrae el ZIP completo y abre **Framea.exe**. |
-| [Linux x86_64 de escritorio](https://github.com/SebastianDeJesusHdz2/Framea/releases/download/v0.1.0/Framea-0.1.0-x86_64.AppImage) | Dale permiso de ejecución a la AppImage y ábrela con doble clic. |
-| [Windows en navegador](dist/Framea-0.1.0-Windows.zip) | Extrae todo el ZIP y abre **Framea.html** en Edge o Chrome. |
-| [Linux en navegador](dist/Framea-0.1.0-Linux.zip) | Extrae todo el ZIP y abre **Framea.html** en Firefox o Chromium. |
+| [Instalador de Windows x64](https://github.com/SebastianDeJesusHdz2/Framea/releases/download/v0.2.0/Framea-0.2.0-Setup-x64.exe) | Ejecuta el instalador y abre Framea desde Inicio. |
+| [Windows x64 portátil](https://github.com/SebastianDeJesusHdz2/Framea/releases/download/v0.2.0/Framea-0.2.0-Windows-x64.zip) | Extrae el ZIP completo y abre **Framea.exe**. |
+| [Linux x86_64 de escritorio](https://github.com/SebastianDeJesusHdz2/Framea/releases/download/v0.2.0/Framea-0.2.0-x86_64.AppImage) | Dale permiso de ejecución a la AppImage y ábrela con doble clic. |
+| [Windows en navegador](dist/Framea-0.2.0-Windows.zip) | Extrae todo el ZIP y abre **Framea.html** en Edge o Chrome. |
+| [Linux en navegador](dist/Framea-0.2.0-Linux.zip) | Extrae todo el ZIP y abre **Framea.html** en Firefox o Chromium. |
 
-1. Selecciona un video local o arrástralo a la ventana. Prueba con MP4 H.264 o WebM VP9. Los códecs disponibles dependen del navegador o de Electron.
-2. Pausa en un encuadre. Activa la **regla de tercios** o fija una referencia para compararla con otro momento. **Exportar PNG original** guarda el fotograma a la resolución del video, sin guías.
+1. Selecciona un video local o arrástralo a la ventana. Las ediciones de escritorio incluyen FFmpeg y FFprobe. Si el motor de reproducción falla, la app convierte el video a WebM en una carpeta temporal. También puedes pulsar **Usar FFmpeg** si falta el audio. La conversión requiere tiempo y espacio libre en disco.
+2. Pausa en un encuadre. Activa la **regla de tercios** o fija una referencia para compararla con otro momento. **Exportar PNG** guarda el fotograma a la resolución del video, sin guías.
 3. Pulsa **Analizar video**. El modo automático toma hasta 1 800 muestras. Para estudiar un fragmento corto con cortes rápidos, elige 0.25 s. El límite manual es de 7 200 muestras y el intervalo real aparece durante el proceso.
 4. Ajusta la sensibilidad de cortes sin repetir el análisis. Selecciona una miniatura para volver al plano. Exporta la hoja visible de hasta nueve planos o la gráfica completa en PNG.
+
+## Controles de la versión 0.2.0
+
+- Pulsa **Espacio** para reproducir o pausar, **M** para silenciar y **F** para activar la pantalla completa. Puedes variar la velocidad de 0.25× a 4×.
+- Usa **←** y **→** para retroceder o avanzar un fotograma. En escritorio, el primer paso lee las marcas de tiempo del video. Si faltan, se usan los FPS como aproximación. En navegador puedes ajustar los FPS manualmente y los formatos admitidos dependen del navegador.
+- Arrastra el cursor de la línea de tiempo o salta al corte anterior o siguiente. La tira inferior muestra el color más frecuente en cada muestra. Las líneas blancas señalan cortes estimados.
+- Abre **Planos** o **Color y ritmo** para inspeccionar y exportar el resultado. Al seleccionar un plano o un punto de la gráfica volverás al visor.
 
 ![Hoja de contactos con seis paisajes, sus tiempos y sus paletas](docs/planos.png)
 
@@ -30,18 +38,26 @@ Los planos y sus duraciones son estimaciones. Una toma más breve que el interva
 
 ## Privacidad
 
-La aplicación procesa los fotogramas en memoria y guarda las imágenes que exportes. El navegador o el sistema pueden conservar su propio historial de descargas y archivos recientes.
+La caché local guarda miniaturas y mediciones de los análisis completados. Se reutilizan al abrir el mismo video con el mismo muestreo. **Caché** muestra el espacio estimado, permite borrar los resultados y desactivar el guardado. El límite es de 256 MB de datos de análisis. Las vistas temporales de FFmpeg se eliminan al cambiar de video o cerrar la aplicación normalmente. Los PNG exportados desde una vista convertida reflejan la compresión de esa vista.
 
 ## Desarrollo
 
-Abre `index.html` directamente para trabajar en la versión web. Para el escritorio, ejecuta `npm install` y `npm start` con Node.js y npm instalados.
+Abre `index.html` para la edición de navegador. Para escritorio usa `npm install` y `npm start` con Node.js, FFmpeg y FFprobe disponibles. `python3 package.py` genera ambos ZIP para navegador.
 
-`python3 package.py` genera los dos ZIP portátiles. Para crear la AppImage en Linux, instala squashfs-tools y proporciona una distribución de Electron 45.6.1 para Linux x64 descomprimida y un runtime AppImage tipo 2 independiente compatible con Zstandard.
+Las ediciones de escritorio integran los ejecutables de [FFmpeg](https://ffmpeg.org/) y FFprobe de [BtbN, compilación LGPL de la rama 8.1](https://github.com/BtbN/FFmpeg-Builds/releases), junto con su licencia en `resources/tools`. Se usan como procesos independientes. [Código de FFmpeg](https://github.com/FFmpeg/FFmpeg/tree/fc652537fd) y [recetas de compilación](https://github.com/BtbN/FFmpeg-Builds).
+
+### Linux x86_64
+
+Descomprime Electron 45.6.1 en `build/electron`, coloca los dos binarios y `LICENSE.txt` en `build/electron/resources/tools` y el runtime AppImage tipo 2 con soporte Zstandard en `build/runtime`. Con squashfs-tools instalado, ejecuta lo siguiente.
 
 ```sh
 python3 package.py --electron build/electron --runtime build/runtime
 ```
 
-Los paquetes se generan en `dist/`. El binario AppImage se distribuye por separado de los ZIP.
+### Windows x64 desde Linux
 
-Para Windows x64 usa ImageMagick, el módulo Python LIEF y el ZIP oficial de Electron 45.6.1 para Windows x64. Ejecuta `python3 package_windows.py build/electron-v45.6.1-win32-x64.zip` desde Linux.
+Usa ImageMagick, el módulo Python LIEF, el ZIP oficial de Electron 45.6.1 para Windows x64 y el paquete NSIS 3.0.4.1 de electron-builder-binaries descomprimido en `build/nsis`. Coloca `ffmpeg.exe`, `ffprobe.exe` y `LICENSE.txt` en `build/windows-tools`. El siguiente comando genera el ZIP de escritorio y el instalador en `dist/`.
+
+```sh
+python3 package_windows.py build/electron-v45.6.1-win32-x64.zip
+```

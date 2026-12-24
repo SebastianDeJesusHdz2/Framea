@@ -1,34 +1,62 @@
 * { box-sizing:border-box }
-body { margin:0; background:#0e1014; color:#eef1f7; font:15px system-ui,sans-serif; accent-color:#a3f7cd }
-header, .bar, #colors { display:flex; align-items:center; gap:14px }
-header { padding:14px 4%; border-bottom:1px solid #282c35 }
+[hidden] { display:none !important }
+:root { color-scheme:dark; --mint:#9df5ca; --line:#2c303a; --panel:#171a21 }
+body { margin:0; background:#101217; color:#eef1f7; font:14px system-ui,sans-serif; accent-color:var(--mint) }
+header,.bar,.transport,#ruler { display:flex; align-items:center; gap:12px }
+header { height:64px; padding:0 20px; border-bottom:1px solid var(--line); background:var(--panel) }
 strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:auto }
-main { width:92%; max-width:1200px; margin:20px auto }
-#empty { text-align:center; padding:11vh 16px; border:2px dashed #383c44; border-radius:24px; margin-top:7vh }
-h1 { font-size:clamp(25px,3vw,42px); letter-spacing:-1px }
-h2 { margin:0; font-size:20px }
-p, label, span { color:#b5bdcd; line-height:1.6 }
-#status { color:#a3f7cd }
-button,select { border:1px solid #363c47; background:#22262e; padding:10px 15px; border-radius:10px; color:inherit; font:inherit; cursor:pointer; white-space:nowrap }
-button:hover,select:hover { border-color:#a3f7cd }
-button:disabled { opacity:.45; cursor:default }
-.primary { background:#a3f7cd; color:#10231b; font-weight:650 }
-#choose { margin:16px; padding:15px 28px }
-.workspace { display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:20px; align-items:start }
-#preview { position:relative; margin:auto; width:100%; background:#050608; border-radius:14px; overflow:hidden }
-video { display:block; width:100%; max-height:65vh }
-#grid { pointer-events:none; position:absolute; inset:33.333%; outline:1px solid #ffffffaa }
-#grid:before,#grid:after { content:""; position:absolute; border:solid #ffffffaa }
+#empty { text-align:center; padding:12vh 16px; border:2px dashed #383c44; border-radius:22px; margin:8vh auto; width:min(90%,960px) }
+h1 { font-size:clamp(25px,3vw,40px); letter-spacing:-1px }
+h2 { margin:0; font-size:19px }
+h3 { margin:0 0 5px; text-transform:uppercase; font-size:11px; letter-spacing:1.5px; color:#9ca4b7 }
+p,label,span { color:#b5bdcd; line-height:1.55; margin:0 }
+#status { color:var(--mint); font-size:13px }
+progress { width:75px }
+button,select,input[type=number] { border:1px solid #383d49; background:#242832; padding:9px 12px; border-radius:8px; color:inherit; font:inherit; cursor:pointer; white-space:nowrap }
+button:hover,select:hover { border-color:var(--mint) }
+button:disabled { opacity:.42; cursor:default }
+.primary,#play { background:var(--mint); color:#12261d; font-weight:650 }
+#choose { margin:24px; padding:14px 26px }
+.workspace { display:grid; grid-template-columns:clamp(167px,15vw,225px) minmax(0,1fr) clamp(196px,19vw,290px); height:max(398px,calc(100dvh - 254px)) }
+nav,aside,dialog { background:var(--panel); padding:20px 16px; display:flex; flex-direction:column; gap:14px; overflow:auto }
+nav { border-right:1px solid var(--line) }
+aside { border-left:1px solid var(--line) }
+nav select,#fps { width:100%; margin-top:5px }
+nav button:not(.primary) { text-align:left; background:none; border-color:transparent }
+nav button.active,nav button:not(.primary):hover { background:#233734; color:var(--mint) }
+hr { width:100%; border:none; border-top:1px solid var(--line) }
+#center { overflow:auto; padding:16px }
+#player { display:flex; height:100%; flex-direction:column; background:#0d0f13; border-radius:12px; overflow:hidden }
+#stage { flex:1; min-height:0; display:grid; place-items:center; background:#06070a; overflow:hidden }
+#preview { position:relative }
+video { display:block; width:100%; cursor:pointer }
+#grid { pointer-events:none; position:absolute; inset:33.333%; outline:1px solid #ffffffac }
+#grid:before,#grid:after { content:""; position:absolute; border:solid #ffffffac }
 #grid:before { inset:-100% 0; border-width:0 1px }
 #grid:after { inset:0 -100%; border-width:1px 0 }
-aside { background:#17191f; border-radius:16px; padding:20px; display:grid; gap:15px }
-aside p { margin:0 }
-#colors { gap:0; overflow:hidden; border-radius:8px }
-#colors div { flex:1; height:44px }
+.transport { padding:10px; gap:6px; flex-wrap:wrap; justify-content:center }
+.transport button,.transport select,#timeline button { padding:7px 10px; font-size:13px }
+#time,#ruler,#info { font:13px monospace; font-variant-numeric:tabular-nums }
+#time { margin:0 auto 0 6px }
+#volume { width:68px }
+#full { font-size:18px }
+#colors { overflow:hidden; border-radius:7px; flex-shrink:0 }
+#colors svg { height:42px }
 #still,svg { display:block; width:100%; height:auto }
-#still { margin-bottom:10px }
-.bar { margin:22px 0; flex-wrap:wrap }
-.bar label:last-of-type { margin-right:auto }
-#chart, g[data-index] { cursor:pointer }
+#still,#chart { margin-bottom:12px }
+.bar { flex-wrap:wrap; margin-bottom:12px }
+#chart,g[data-index] { cursor:pointer }
 g[data-index]:hover { opacity:.8 }
-@media(max-width:800px) { .workspace { grid-template-columns:1fr } }
+#timeline { height:190px; background:var(--panel); border-top:1px solid var(--line); padding:12px 20px }
+#track { position:relative; background:#242832; height:91px; border-radius:7px; overflow:hidden }
+#film,#scrub { position:absolute; width:100%; height:100%; inset:0; margin:0 }
+#scrub { opacity:0; cursor:ew-resize }
+#track:focus-within { outline:1px solid var(--mint) }
+#cursor { position:absolute; top:0; bottom:0; width:2px; background:white; box-shadow:0 0 4px #000 }
+#cursor:before { content:""; position:absolute; left:-5px; border:6px solid transparent; border-top:10px solid white }
+#ruler { margin-top:8px; color:#aeb6c6; justify-content:space-between }
+dialog { width:410px; border:1px solid var(--line); border-radius:14px; padding:24px }
+dialog:not([open]) { display:none }
+dialog::backdrop { background:#0009 }
+@media(max-width:1120px) { #volume { display:none } .transport { padding:6px } #center { padding:8px } }
+@media(max-width:830px) { .workspace { grid-template-columns:1fr; height:auto } nav { flex-direction:row; flex-wrap:wrap } nav hr, nav h3 { display:none } #player { height:65vh } header { flex-wrap:wrap; height:auto; padding:10px } }
