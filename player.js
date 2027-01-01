@@ -34,6 +34,7 @@ function setBusy(value) {
   for (const id of ['open','convert','step','analyze']) byId(id).disabled = value
 }
 function resetResults() {
+  clearURLs()
   samples = []
   list = []
   cuts = []
@@ -54,7 +55,7 @@ async function restore() {
   const key = cacheKey()
   const batch = await readAnalysis(key).catch(()=>null)
   if (!batch?.length || key !== cacheKey() || cancelled) return false
-  samples = batch
+  useBatch(batch)
   update()
   statusText.textContent = batch.length+' muestras recuperadas de la caché'
   return true
@@ -105,9 +106,9 @@ async function load(file,force=false) {
       video.load()
       if (original.startsWith('blob:')) URL.revokeObjectURL(original)
       converted = false
-      fileKey = await fingerprint(file).catch(()=>null)
-      metadata = tools ? await tools.open(file).catch(()=>({})) : {}
-      const url = URL.createObjectURL(file)
+      fileKey = file.key || await fingerprint(file).catch(()=>null)
+      metadata = file.metadata || (tools ? await tools.open(file).catch(()=>({})) : {})
+      const url = file.url || URL.createObjectURL(file)
       try { await loadSource(url) }
       catch (error) {
         URL.revokeObjectURL(url)
@@ -248,7 +249,7 @@ async function advance(direction) {
 byId('back').onclick = () => advance(-1)
 byId('forward').onclick = () => advance(1)
 document.onkeydown = event => {
-  if (byId('studio').hidden || storageDialog.open || event.ctrlKey || event.altKey || event.metaKey) return
+  if (document.querySelector('main').hidden || document.querySelector('dialog[open]') || byId('studio').hidden || storageDialog.open || event.ctrlKey || event.altKey || event.metaKey) return
   if (event.key==='Escape' && document.fullscreenElement) {
     document.exitFullscreen().catch(()=>{})
     return

@@ -1,20 +1,47 @@
-# Framea 0.4.0
+# Framea 0.5.0
 
 Estudia el color, el ritmo de montaje y la composición de tus videos. El análisis funciona en tu equipo, sin registro, suscripciones ni servicios externos.
 
 ![Comparación de luz, contraste y saturación entre dos fotogramas](docs/comparador.png)
 
-[Hoja de ruta hasta la 1.0.0](#hoja-de-ruta-hasta-la-100)
+**Versión de desarrollo para probar.** La edición de escritorio abre vídeos en una ventana de reproducción propia y permite pasar al visor de análisis. La biblioteca y el reproductor necesitan la edición de escritorio. Los ZIP de navegador conservan las herramientas del visor clásico.
+
+[Historial](#historial-de-versiones) · [Pruebas y limitaciones](#pruebas-y-limitaciones)
 
 ## Descarga y uso
 
 | Plataforma | Cómo abrir |
 | --- | --- |
-| [Instalador de Windows x64](https://github.com/SebastianDeJesusHdz2/Framea/releases/download/v0.4.0/Framea-0.4.0-Setup-x64.exe) | Ejecuta el instalador y abre Framea desde Inicio. |
-| [Windows x64 portátil](https://github.com/SebastianDeJesusHdz2/Framea/releases/download/v0.4.0/Framea-0.4.0-Windows-x64.zip) | Extrae el ZIP completo y abre **Framea.exe**. |
-| [Linux x86_64 de escritorio](https://github.com/SebastianDeJesusHdz2/Framea/releases/download/v0.4.0/Framea-0.4.0-x86_64.AppImage) | Dale permiso de ejecución a la AppImage y ábrela con doble clic. |
-| [Windows en navegador](dist/Framea-0.4.0-Windows.zip) | Extrae todo el ZIP y abre **Framea.html** en Edge o Chrome. |
-| [Linux en navegador](dist/Framea-0.4.0-Linux.zip) | Extrae todo el ZIP y abre **Framea.html** en Firefox o Chromium. |
+| [Instalador de Windows x64](https://github.com/SebastianDeJesusHdz2/Framea/releases/download/v0.5.0/Framea-0.5.0-Setup-x64.exe) | Ejecuta el instalador y abre Framea desde Inicio. |
+| [Windows x64 portátil](https://github.com/SebastianDeJesusHdz2/Framea/releases/download/v0.5.0/Framea-0.5.0-Windows-x64.zip) | Extrae el ZIP completo y abre **Framea.exe**. |
+| [Linux x86_64 de escritorio](https://github.com/SebastianDeJesusHdz2/Framea/releases/download/v0.5.0/Framea-0.5.0-x86_64.AppImage) | Dale permiso de ejecución a la AppImage y ábrela con doble clic. |
+| [Instalador Linux por usuario](https://github.com/SebastianDeJesusHdz2/Framea/releases/download/v0.5.0/Framea-0.5.0-x86_64.run) | Ejecuta `sh Framea-0.5.0-x86_64.run`. Instala el acceso al menú y la AppImage. |
+| [Debian y Ubuntu AMD64](https://github.com/SebastianDeJesusHdz2/Framea/releases/download/v0.5.0/Framea-0.5.0-amd64.deb) | Instala el paquete DEB. Ejecuta una AppImage y necesita compatibilidad con FUSE o extracción del runtime. |
+| [Windows en navegador](dist/Framea-0.5.0-Windows.zip) | Extrae todo el ZIP y abre **Framea.html** en Edge o Chrome. |
+| [Linux en navegador](dist/Framea-0.5.0-Linux.zip) | Extrae todo el ZIP y abre **Framea.html** en Firefox o Chromium. |
+
+## Biblioteca y reproducción
+
+1. Pulsa **＋ Carpeta** para indexar los vídeos de un directorio y sus subcarpetas. También puedes arrastrar archivos o una carpeta a Inicio. No se copian los originales. Por defecto se omiten enlaces simbólicos y nombres ocultos.
+2. Pulsa una miniatura para reproducir. La ventana de vídeo admite los controles de mpv. Usa Espacio para pausar, F para pantalla completa, J para recorrer subtítulos, # para cambiar audio y Q para cerrar el vídeo. El botón **Controles** de la biblioteca permite ajustar velocidad, saltos, zoom, capítulos, repetición A/B y capturas.
+3. Abre **Audio y subtítulos** en la barra inferior para cambiar de idioma, seleccionar una segunda pista de subtítulos, elegir dispositivo de escucha o ajustar sincronización. La selección se guarda por archivo. Las pistas de texto incrustadas admiten búsqueda en **Diálogos**. Las pistas gráficas no contienen texto buscable.
+4. Usa **•••** para cambiar el título, asignar una colección o portada, definir saltos de introducción y créditos, marcar como visto o recuperar un archivo movido. Puedes indicar idiomas de serie como `spa,es,eng`.
+5. **Cola** admite orden manual, mezcla, listas locales y exportación M3U8. Esc cancela la cuenta regresiva del siguiente vídeo con la biblioteca enfocada. **Ajustes** permite seleccionar reproducción automática, decodificador, caché y apariencia.
+6. Las unidades ausentes conservan los datos de catálogo. Usa **Actualizar** al volver a montarlas. La vigilancia automática está limitada a 650 carpetas. Los posibles duplicados se identifican por tamaño y muestras del contenido. Revisa los originales antes de tomar decisiones.
+
+![Controles de audio y subtítulos con dos pistas de un MKV sintético](docs/pistas.png)
+
+## Estudio avanzado
+
+Abre **••• → Estudio avanzado** para elegir un intervalo en segundos. FFmpeg decodifica secuencialmente el vídeo y un hilo de trabajo procesa imágenes de 80 × 46 píxeles. El gráfico muestra color, cambio visual, amplitud y energía en siete bandas. Las estimaciones de movimiento, fundidos, escenas y pulso son orientativas. Se puede inspeccionar un instante, añadir o retirar cortes y guardar notas. Los proyectos se guardan por archivo en SQLite. En **Proyectos** se puede analizar la cola y continuar un lote desde el último archivo pendiente.
+
+Puedes exportar un informe JSON, CSV, HTML o PDF y secuencias PNG, GIF y WebP de hasta 60 segundos a 12 FPS. JSON contiene los resultados completos. La tabla CSV contiene muestras resumidas. El PDF reproduce la vista imprimible. Las capturas del reproductor se guardan en la ruta indicada en Ajustes.
+
+![Análisis de intervalo con señal sintética](docs/intervalo.png)
+
+## Visor clásico y laboratorio
+
+Pulsa **Analizar** en la tarjeta para abrir el visor clásico. **Dibujo y cebolla** superpone los fotogramas vecinos, permite dibujar, medir, obtener una paleta regional y estimar el recorrido de un punto durante hasta 24 fotogramas. Los dibujos se exportan como PNG. En el laboratorio puedes usar RGB Parade y fijar un color Lab como referencia para comparar mediante ΔE76.
 
 1. Selecciona un video local o arrástralo a la ventana. Las ediciones de escritorio incluyen FFmpeg y FFprobe. Si el motor de reproducción falla, la app convierte el video a WebM en una carpeta temporal. También puedes pulsar **Usar FFmpeg** si falta el audio. La conversión requiere tiempo y espacio libre en disco.
 2. Pausa en un encuadre. Activa la **regla de tercios** o fija una referencia para compararla con otro momento. **Exportar PNG** guarda el fotograma a la resolución del video, sin guías.
@@ -95,17 +122,25 @@ Los planos y sus duraciones son estimaciones. Una toma más breve que el interva
 
 En Linux x86_64, guarda la AppImage en una carpeta con permiso de escritura. Puedes copiar solo ese archivo a otra carpeta. Incluye Electron, FFmpeg y FFprobe. Requiere un entorno gráfico Linux compatible con AppImage. Si el sistema carece de FUSE puedes usar la opción `--appimage-extract-and-run`.
 
-El perfil, los análisis y las vistas temporales se guardan en `.framea-data/` junto a la AppImage. Para conservar los análisis al moverla, cierra Framea y mueve también esa carpeta. Para liberar todo su espacio, cierra la aplicación y borra su carpeta completa. Si creaste accesos en el menú, quita también sus enlaces. Las exportaciones que guardes en otro sitio y los datos de las ediciones de navegador se gestionan por separado.
+El perfil, los análisis y las vistas temporales se guardan en `.framea-data/` junto a la AppImage. Para conservar los análisis al moverla, cierra Framea y mueve también esa carpeta. Antes de mover o eliminar datos, usa **Ajustes → Copia de seguridad** y conserva el perfil. Borrar el perfil elimina el historial, los proyectos, las notas y las preferencias. Si creaste accesos en el menú, quita también sus enlaces. Las exportaciones que guardes en otro sitio y los datos de las ediciones de navegador se gestionan por separado.
 
 ## Privacidad
 
-La caché local guarda miniaturas y mediciones de los análisis completados. Se reutilizan al abrir el mismo video con el mismo muestreo. **Caché** muestra el espacio estimado, permite borrar los resultados y desactivar el guardado. El límite es de 256 MB de datos de análisis. Las vistas temporales de FFmpeg se eliminan al cambiar de video o cerrar la aplicación normalmente. Los PNG exportados desde una vista convertida reflejan la compresión de esa vista.
+La caché local guarda miniaturas y mediciones de los análisis completados. Se reutilizan al abrir el mismo video con el mismo muestreo. **Caché** muestra el espacio estimado, permite borrar los resultados y desactivar el guardado. El límite inicial del visor clásico es de 256 MB y se puede ampliar. Las miniaturas de biblioteca tienen otro límite independiente que se revisa al iniciar. Las vistas temporales de FFmpeg se eliminan al cambiar de video o cerrar la aplicación normalmente. Los PNG exportados desde una vista convertida reflejan la compresión de esa vista.
+
+## Pruebas y limitaciones
+
+Se verificaron el instalador RUN, el contenido del DEB y la instalación del EXE con Wine. Se probaron archivos sintéticos en Linux, incluido un MKV VP9 con dos pistas Opus y subtítulos SubRip. La búsqueda sobre diez mil registros generados mide filtrado de títulos en memoria. No representa el tiempo de indexación de diez mil vídeos físicos. La aceleración, HDR, salida multicanal y formatos disponibles dependen de los controladores, la pantalla y las compilaciones incluidas.
+
+Esta entrega aún no cubre todo el plan de la 0.5.0. Quedan pendientes la clasificación mediante modelos de encuadres y voz o música, el seguimiento avanzado de objetos, la gestión de color calibrada, los proyectos con varias fuentes, la recuperación a mitad de archivo y la validación de consumo y reproducción prolongada en 4K, 8K y Windows nativo. El tema y los fondos de biblioteca no alteran el lienzo del visor. Para probar los fondos de biblioteca se usan imágenes numeradas en `Documentos/Personalizacion/Discord`.
 
 ## Desarrollo
 
-Abre `index.html` para la edición de navegador. Para escritorio usa `npm install` y `npm start` con Node.js, FFmpeg y FFprobe disponibles. `python3 package.py` genera ambos ZIP para navegador.
+Abre `index.html` para la edición de navegador. Para escritorio usa `npm install` y `npm start` con Node.js 24, FFmpeg y FFprobe disponibles. Para desarrollo define `FRAMEA_TEST_MPV` con la ruta absoluta al ejecutable mpv. Ejecuta `npm test` para comprobar catálogo y análisis con datos sintéticos. `python3 package.py` genera ambos ZIP para navegador.
 
 Las ediciones de escritorio integran los ejecutables de [FFmpeg](https://ffmpeg.org/) y FFprobe de [BtbN, compilación LGPL de la rama 8.1](https://github.com/BtbN/FFmpeg-Builds/releases), junto con su licencia en `resources/tools`. Se usan como procesos independientes. [Código de FFmpeg](https://github.com/FFmpeg/FFmpeg/tree/fc652537fd) y [recetas de compilación](https://github.com/BtbN/FFmpeg-Builds).
+
+La reproducción usa un proceso separado de [mpv](https://github.com/mpv-player/mpv) controlado por IPC. Las URLs exactas y sumas de las compilaciones están en [mpv-builds.txt](licenses/mpv-builds.txt). Se incluyen la [licencia GPL](licenses/mpv-GPL.txt) y enlaces a las recetas de [Linux](https://github.com/pkgforge-dev/mpv-AppImage) y [Windows](https://github.com/shinchiro/mpv-winbuild-cmake). Extrae la AppImage de mpv en `build/AppDir` y los binarios Windows en `build/winmpv`. No se utiliza el lanzador de actualización de la AppImage de mpv.
 
 ### Linux x86_64
 
@@ -113,17 +148,18 @@ Descomprime Electron 45.6.1 en `build/electron`, coloca los dos binarios y `LICE
 
 ```sh
 python3 package.py --electron build/electron --runtime build/runtime
+bash scripts/linux.sh
 ```
 
 ### Windows x64 desde Linux
 
-Usa ImageMagick, el módulo Python LIEF, el ZIP oficial de Electron 45.6.1 para Windows x64 y el paquete NSIS 3.0.4.1 de electron-builder-binaries descomprimido en `build/nsis`. Coloca `ffmpeg.exe`, `ffprobe.exe` y `LICENSE.txt` en `build/windows-tools`. El siguiente comando genera el ZIP de escritorio y el instalador en `dist/`.
+Usa ImageMagick, el módulo Python LIEF, el ZIP oficial de Electron 45.6.1 para Windows x64 y NSIS con `makensis` en PATH. Coloca `ffmpeg.exe`, `ffprobe.exe` y `LICENSE.txt` en `build/windows-tools`. El siguiente comando genera el ZIP de escritorio y el instalador en `dist/`.
 
 ```sh
 python3 package_windows.py build/electron-v45.6.1-win32-x64.zip
 ```
 
-## Hoja de ruta hasta la 1.0.0
+## Historial de versiones
 
 | Versión | Alcance |
 | --- | --- |
@@ -131,17 +167,4 @@ python3 package_windows.py build/electron-v45.6.1-win32-x64.zip
 | 0.2.0 | Visor central, inspector, línea de tiempo con miniaturas y cortes, reproducción por fotograma, velocidad, volumen, caché administrable, FFmpeg y FFprobe incluidos, AppImage e instalador de Windows. |
 | 0.3.0 | Laboratorio de color, Film Barcode, histogramas, forma de onda, vectorscopio, rueda cromática, cuentagotas, búsqueda por color y paletas para otras herramientas. |
 | 0.4.0 | Pantalla completa, comparación con fotogramas o fotos, deslizador, superposición, diferencias, cuadrículas y comparación de color. Guías de composición ajustables, máscaras de encuadre, mapas de luz y falsos colores. |
-| 0.5.0 | Afinar los cortes a nivel de fotograma, detectar fundidos y transiciones, agrupar planos en escenas, clasificar encuadres, estimar paneos y zooms y graficar el ritmo de montaje. |
-| 0.6.0 | Herramientas para animación, anime y videojuegos. Detectar fotogramas repetidos, estimar cadencia de dibujos, mostrar papel cebolla, rastrear trayectorias y exportar secuencias PNG, GIF y WebP. |
-| 0.7.0 | Análisis de sonido. Forma de onda, espectrograma, silencios, intensidad, estimación de BPM y coincidencia de pulsos con cortes. Explorar clasificación local de música, voz y silencio. |
-| 0.8.0 | Guardar y reabrir proyectos, analizar intervalos, procesar lotes con pausa y reanudación. Generar informes de planos, ritmo y color en PDF, PNG, CSV, JSON y HTML. |
-| 0.9.0 | Candidata a estable. Revisar rendimiento con videos largos y 4K, consumo de memoria y disco, recuperación de errores, accesibilidad, atajos configurables y compatibilidad con proyectos anteriores. |
-| 1.0.0 | Validar el flujo completo en Linux y Windows, corregir regresiones, estabilizar formatos de proyecto, completar documentación, ejemplos y guía de instalación y publicar la primera versión estable. |
-
-### Continuar el desarrollo
-
-1. Consultar la versión en `package.json`, las etiquetas de Git y la última publicación. Tomar la siguiente fila de la tabla y conservar las funciones anteriores.
-2. Mantener el procesamiento gratuito y local. Mantener la AppImage instalada, el perfil, iconos, compilaciones, pruebas y temporales dentro de la carpeta del proyecto. Para la integración con Linux usar enlaces del menú e iconos. Incluir las herramientas de video en cada paquete de escritorio y comprobar su ejecución desde una carpeta vacía. Excluir de Git perfiles, credenciales, videos personales y rutas del equipo.
-3. Probar los cambios con material de ejemplo, verificar la AppImage aislada y actualizar el README con capturas reales, instrucciones y limitaciones comprobadas.
-4. Actualizar versiones, generar AppImage x86_64, instalador y ZIP portátil de Windows x64 y los dos ZIP para navegador. Reemplazar la AppImage instalada conservando los datos locales, el menú y el icono.
-5. Publicar código, etiqueta y paquetes en GitHub Releases. Verificar las sumas de los archivos, limpiar temporales de compilación y documentar las pruebas pendientes.
+| 0.5.0 | Versión de desarrollo con biblioteca recursiva, reproductor con varias pistas, cola, miniaturas, análisis de intervalos, marcadores, informes, Lab, dibujo y papel cebolla. |

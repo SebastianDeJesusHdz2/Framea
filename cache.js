@@ -1,5 +1,7 @@
 'use strict'
-const cacheLimit = 256 * 1024 * 1024
+const budget=document.getElementById('budget')
+try{budget.value=localStorage.getItem('budget')||'256'}catch{}
+budget.onchange=()=>{try{localStorage.setItem('budget',budget.value)}catch{}}
 const remember = document.getElementById('remember')
 try { remember.checked = localStorage.getItem('remember') !== 'off' } catch {}
 remember.onchange = () => {
@@ -49,7 +51,8 @@ function readAnalysis(key) {
   })
 }
 function storeAnalysis(key,batch) {
-  const bytes = new Blob([JSON.stringify(batch)]).size
+  const cacheLimit=(+budget.value||256)*1048576
+  const bytes=batch.reduce((sum,item)=>sum+(item.image?.size||item.image?.length||0)+640,0)
   if (bytes > cacheLimit) return false
   return database((records,sizes,entries,done) => {
     let total = entries.reduce((sum,item)=>sum+(item.key===key ? 0:item.bytes),bytes)

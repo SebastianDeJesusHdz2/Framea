@@ -50,7 +50,7 @@ function cleanup() {
 }
 app.on('before-quit',cleanup)
 ipcMain.on('media:cancel',cancel)
-ipcMain.handle('media:open',async (_,file) => {
+async function open(file) {
   cleanup()
   input = null
   if (!path.isAbsolute(file) || !fs.statSync(file).isFile()) throw new Error('Archivo inválido')
@@ -61,7 +61,9 @@ ipcMain.handle('media:open',async (_,file) => {
   const stream = info.streams?.[0]
   const [num,den] = (stream?.avg_frame_rate || '0/1').split('/')
   return {fps: Number(num)/Number(den), codec:stream?.codec_name, duration:Number(info.format?.duration)}
-})
+}
+module.exports={open}
+ipcMain.handle('media:open',(_,file)=>open(file))
 ipcMain.handle('media:frames',async () => {
   const lines = await execute('ffprobe',['-select_streams','v:0','-show_entries',
     'packet=pts_time','-of','csv=p=0',proxy || input])

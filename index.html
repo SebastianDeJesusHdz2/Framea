@@ -2,16 +2,16 @@
 <html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src blob: file:; script-src 'self'; style-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data: blob:; media-src blob: file:; script-src 'self'; style-src 'self' 'unsafe-inline'">
 <title>Estudio de video</title>
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
-<header><img src="icon.png" width="36" alt=""><strong id="fileName">Estudio de video</strong>
+<link rel="stylesheet" href="library.css"><div hidden id="shelf"></div><header><img src="icon.png" width="36" alt=""><strong id="fileName">Estudio de video</strong>
 <span id="status" role="status"></span><progress id="progress" hidden></progress>
 <button id="stop" hidden>Cancelar</button><button id="cache">Caché</button>
 <button id="open">＋ Abrir video</button><input hidden type="file" id="file" accept="video/*,.mkv,.mov,.avi,.mxf,.ts,.flv,.wmv,.m4v"></header>
 <dialog id="storage"><h2>Análisis locales</h2><p id="usage"></p>
-<p>Se guardan miniaturas y mediciones en este equipo. Al llegar a 256 MB se eliminan los análisis más antiguos.</p>
+<p>Se guardan miniaturas y mediciones en este equipo. Los análisis más antiguos se eliminan al llegar al límite.</p><label>Límite de análisis <select id="budget"><option>256</option><option>512</option><option>1024</option><option>2048</option></select> MB</label><p></p>
 <label><input type="checkbox" id="remember" checked> Recordar análisis</label>
 <div class="bar"><button id="purge">Vaciar caché</button><button id="close">Cerrar</button></div></dialog>
 <main>
@@ -26,7 +26,7 @@
 <div class="workspace">
 <nav>
 <h3>Herramientas</h3>
-<button id="viewer" class="active">Visor</button>
+<button id="trace">Dibujo y cebolla</button><button id="viewer" class="active">Visor</button>
 <button id="composition">Composición</button>
 <button id="compare">Comparar</button>
 <button id="lab">Laboratorio</button>
@@ -77,12 +77,12 @@
 <div class="scopePair">
 <div class="scope"><canvas id="detail" title="Pulsa un píxel para tomar su color"></canvas></div>
 <div class="scope"><select id="scopeMode" aria-label="Instrumento de color">
-<option value="rgb">Histograma RGB</option><option value="luma">Histograma de luma</option>
+<option value="rgb">Histograma RGB</option><option value="parade">RGB Parade</option><option value="luma">Histograma de luma</option>
 <option value="wave">Forma de onda</option><option value="hue">Rueda cromática</option><option value="vector">Vectorscopio</option></select>
 <canvas id="scope" width="512" height="256"></canvas><small id="legend"></small></div>
 </div>
 <div class="bar probe"><input type="color" id="picked" value="#9df5ca" aria-label="Color seleccionado">
-<button id="hex"></button><button id="rgb"></button><button id="hsl"></button>
+<button id="hex"></button><button id="rgb"></button><button id="hsl"></button><button id="labValue" title="Fijar como referencia de color"></button><output id="difference"></output>
 <button id="match" disabled>Buscar en video</button></div>
 <div class="bar"><strong>Film Barcode</strong><select id="stripeMode" aria-label="Color de cada franja"><option value="average">Promedio</option><option value="dominant">Dominante</option></select>
 <button id="exportBar" disabled>Exportar PNG</button></div>
@@ -152,4 +152,5 @@
 <div id="ruler"></div>
 </section></div></main>
 <script src="panels.js"></script><script src="cache.js"></script><script src="app.js"></script><script src="player.js"></script><script src="color.js"></script><script src="compare.js"></script><script src="composition.js"></script>
+<script src="annotation.js"></script><script src="library.js"></script>
 </html>

@@ -16,6 +16,7 @@ if (process.platform === 'linux') {
     app.exit(1)
   }
 }
+if(!app.requestSingleInstanceLock())app.exit(0)
 require('./media')
 app.commandLine.appendSwitch('class','framea')
 app.whenReady().then(() => {
@@ -30,6 +31,7 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((contents,permission,reply) => {
     reply(contents === window.webContents && permission === 'fullscreen')
   })
+  require('./desktop')(window)
   window.removeMenu()
   window.webContents.setWindowOpenHandler(()=>({action:'deny'}))
   window.webContents.on('will-navigate',event=>event.preventDefault())

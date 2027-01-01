@@ -7,3 +7,8 @@ contextBridge.exposeInMainWorld('mediaTools', {
   cancel: () => ipcRenderer.send('media:cancel'),
   progress: callback => ipcRenderer.on('media:progress',(_,seconds) => callback(seconds))
 })
+contextBridge.exposeInMainWorld('desktop',{
+ call:(k,d)=>ipcRenderer.invoke('desktop:call',k,d),
+ on:cb=>ipcRenderer.on('desktop:event',(_,k,d)=>cb(k,d)),
+ files:list=>Array.from(list,f=>webUtils.getPathForFile(f))
+})

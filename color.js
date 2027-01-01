@@ -26,9 +26,22 @@ function hslValues(r,g,b) {
   else hue = 4+(r-g)/diff
   return [(hue*60+360)%360,diff/(255-Math.abs(high+low-255)),light]
 }
+function labCoordinates(rgb){
+  const [r,g,b]=rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+  const f=v=>v>216/24389?Math.cbrt(v):(24389/27*v+16)/116
+  const x=f((.4124564*r+.3575761*g+.1804375*b)/.95047)
+  const y=f(.2126729*r+.7151522*g+.072175*b)
+  const z=f((.0193339*r+.119192*g+.9503041*b)/1.08883)
+  return [116*y-16,500*(x-y),200*(y-z)]
+}
+let labAnchor
+byId('labValue').onclick=()=>{labAnchor=labCoordinates(channels(byId('picked').value));pick(byId('picked').value)}
 function pick(hex) {
   const rgb = channels(hex)
   const [h,s,l] = hslValues(...rgb)
+  const lab=labCoordinates(rgb)
+  byId('labValue').textContent='Lab '+lab.map(n=>n.toFixed(1)).join(' · ')
+  byId('difference').textContent=labAnchor?'ΔE76 '+Math.hypot(...lab.map((v,i)=>v-labAnchor[i])).toFixed(2):'Complementario '+Math.round((h+180)%360)+'°'
   byId('picked').value = byId('targetColor').value = hex
   byId('hex').textContent = hex.toUpperCase()
   byId('rgb').textContent = 'rgb('+rgb.join(', ')+')'
@@ -160,7 +173,7 @@ function drawScopes() {
     vector:'Cb / Cr · los tonos neutros se sitúan en el centro',
     hue:'Tono · distancia al centro según saturación'
   }
-  byId('legend').textContent = legends[mode]
+  byId('legend').textContent = mode==='parade'?'Rojo · Verde · Azul':legends[mode]
   const plot = byId('scope')
   const brush = plot.getContext('2d')
   brush.globalCompositeOperation = 'source-over'
@@ -209,7 +222,12 @@ function drawScopes() {
   for (let i=0;i<data.length;i+=4) {
     const r=data[i], g=data[i+1], b=data[i+2]
     const y = .2126*r+.7152*g+.0722*b
-    if (mode==='rgb') {
+    if (mode==='parade'){
+      const u=i/4%256*2/3
+      brush.fillStyle='#ff485b55';brush.fillRect(u,255-r,1,1)
+      brush.fillStyle='#65eb9955';brush.fillRect(171+u,255-g,1,1)
+      brush.fillStyle='#488aff55';brush.fillRect(342+u,255-b,1,1)
+    }else if (mode==='rgb') {
       bins[0][r]++
       bins[1][g]++
       bins[2][b]++

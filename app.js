@@ -18,6 +18,13 @@ function pixels(source) {
   ctx.drawImage(source,0,0,64,36)
   return ctx.getImageData(0,0,64,36).data
 }
+function clearURLs(){
+ for(const s of samples)if(typeof s.image==='string'&&s.image.startsWith('blob:'))URL.revokeObjectURL(s.image)
+}
+function useBatch(batch){
+ clearURLs()
+ samples=batch.map(s=>s.image instanceof Blob?{...s,image:URL.createObjectURL(s.image)}:s)
+}
 function refresh() {
   syncTime()
   if (video.readyState < 2) return
@@ -63,7 +70,17 @@ byId('save').onclick = () => download(capture(video,video.videoWidth),'fotograma
 async function exportPanel(id,name) {
   const svg = byId(id).firstElementChild
   const img = new Image()
-  const url = URL.createObjectURL(new Blob([svg.outerHTML],{type:'image/svg+xml'}))
+  const copy=svg.cloneNode(true)
+  for(const img of copy.querySelectorAll('image')){
+    const item=img.closest('[data-index]')
+    if(!item)continue
+    const src=list[Number(item.dataset.index)]?.image
+    if(!src?.startsWith('blob:'))continue
+    const image=new Image();image.src=src;await image.decode()
+    const c=canvas(image.width,image.height);c.getContext('2d').drawImage(image,0,0)
+    img.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',c.toDataURL())
+  }
+  const url = URL.createObjectURL(new Blob([copy.outerHTML],{type:'image/svg+xml'}))
   try {
     img.src = url
     await img.decode()
@@ -165,12 +182,12 @@ byId('analyze').onclick = async () => {
       }
       const data = pixels(source)
       const image = capture(source,Math.min(368,Math.round(240*source.videoWidth/source.videoHeight)||1))
-      batch.push({time,average:averageColor(data),...measure(data,previous,true),image:image.toDataURL('image/jpeg',.78)})
+      batch.push({time,average:averageColor(data),...measure(data,previous,true),image:await new Promise(resolve=>image.toBlob(resolve,'image/jpeg',.78))})
       previous = data
       progress.value = (i+1)/total
       statusText.textContent = 'Analizando '+(i+1)+' de '+total+' muestras · cada '+step.toFixed(2)+' s'
     }
-    samples = batch
+    useBatch(batch)
     update()
     statusText.textContent = total+' muestras · intervalo de '+step.toFixed(2)+' s · Cortes estimados'
     if (remember.checked && fileKey) {

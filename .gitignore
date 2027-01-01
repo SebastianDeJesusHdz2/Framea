@@ -12,3 +12,6 @@
 /.framea-data/
 /dist/.framea-data/
 /.local-install/
+/dist/*.deb
+/dist/*.run
+/dist/SHA256SUMS.txt
