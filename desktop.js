@@ -149,7 +149,7 @@ module.exports = function desktop(win) {
     : Promise.resolve()
   win.on('close', () => {
     quit = true
-    engine.stop()
+    engine.shutdown()
     stopTask()
   })
   win.webContents.on('render-process-gone', () => {

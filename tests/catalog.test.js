@@ -108,3 +108,28 @@ test('Mide un corte con marcas de tiempo reales y audio en un MKV local', async 
   assert.equal(a.cuts[0].time, 1)
   assert.ok(a.sound.length >= 19)
 })
+test('Al cerrar la app se detienen los reproductores propios que aún no han terminado', () => {
+  const { Cinema } = require('../cinema')
+  const { EventEmitter } = require('node:events')
+  const engine = new Cinema(null, null, () => {})
+  const signals = []
+  const active = Object.assign(new EventEmitter(), {
+    exitCode: null,
+    kill(signal) {
+      signals.push(signal)
+    },
+  })
+  const ended = {
+    exitCode: 0,
+    kill() {
+      assert.fail('No se debe señalar a un proceso terminado')
+    },
+  }
+  engine.current = { id: 7, loaded: false, proc: active }
+  engine.children.add(active)
+  engine.children.add(ended)
+  engine.shutdown()
+  active.emit('close')
+  assert.equal(engine.current, null)
+  assert.deepEqual(signals, ['SIGKILL'])
+})

@@ -8,11 +8,12 @@ from zipfile import ZipFile, ZIP_DEFLATED
 parser = argparse.ArgumentParser()
 parser.add_argument('--electron', type=Path, help='Extracted Linux x64 Electron distribution')
 parser.add_argument('--runtime', type=Path, help='Bare AppImage type 2 runtime for x86_64')
+parser.add_argument('--desktop-only', action='store_true', help='Do not recreate the browser ZIP files')
 args = parser.parse_args()
 dist = Path('dist')
 dist.mkdir(exist_ok=True)
 assets = ['index.html', 'style.css', 'panels.js', 'player.js', 'color.js', 'compare.js', 'composition.js', 'cache.js', 'app.js', 'icon.png','annotation.js','library.js','library.css']
-for system in ('Windows', 'Linux'):
+for system in (() if args.desktop_only else ('Windows', 'Linux')):
     with ZipFile(dist / f'Framea-0.5.0-{system}.zip','w',ZIP_DEFLATED) as archive:
         for name in assets:
             archive.write(name, 'Framea.html' if name == 'index.html' else name)
@@ -31,6 +32,8 @@ if args.electron and args.runtime:
     shutil.copytree(args.electron,root/'usr/lib/framea',symlinks=True,ignore=shutil.ignore_patterns('default_app.asar'))
     shutil.copytree('build/AppDir',root/'usr/lib/framea/resources/tools/engine',symlinks=True,ignore=shutil.ignore_patterns('*.hook','AppRun*'))
     shutil.copytree('licenses',root/'usr/lib/framea/resources/tools/licenses')
+    # Electron treats the executable name "electron" as a development process.
+    (root/'usr/lib/framea/electron').rename(root/'usr/lib/framea/framea')
     app = root/'usr/lib/framea/resources/app'
     app.mkdir()
     for name in assets + ['main.js', 'media.js', 'preload.js','package.json','catalog.js','cinema.js','research.js','analysis-worker.js','desktop.js']:
@@ -39,7 +42,7 @@ if args.electron and args.runtime:
     shutil.copy('icon.png',root/'framea.png')
     (root/'.DirIcon').symlink_to('framea.png')
     launcher = root/'AppRun'
-    launcher.write_text('#!/bin/sh\nexec "$APPDIR/usr/lib/framea/electron" --class=framea --name=framea "$@"\n')
+    launcher.write_text('#!/bin/sh\nexec "$APPDIR/usr/lib/framea/framea" --class=framea --name=framea "$@"\n')
     launcher.chmod(0o755)
     squash = Path('build/image.squashfs')
     subprocess.run(['mksquashfs',root,squash,'-noappend','-all-root','-no-xattrs',

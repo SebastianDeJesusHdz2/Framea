@@ -138,6 +138,15 @@ Esta entrega aún no cubre todo el plan de la 0.5.0. Quedan pendientes la clasif
 
 Abre `index.html` para la edición de navegador. Para escritorio usa `npm install` y `npm start` con Node.js 24, FFmpeg y FFprobe disponibles. Para desarrollo define `FRAMEA_TEST_MPV` con la ruta absoluta al ejecutable mpv. Ejecuta `npm test` para comprobar catálogo y análisis con datos sintéticos. `python3 package.py` genera ambos ZIP para navegador.
 
+Para probar la AppImage en Linux x64 con sesión gráfica y Node.js 24, ejecuta lo siguiente desde el repositorio.
+
+```sh
+npm install --no-save --package-lock=false playwright-core
+node tests/portable.cjs dist/Framea-0.5.0-x86_64.AppImage
+```
+
+La prueba usa FFmpeg para crear un MKV sintético. Después abre la AppImage con un perfil temporal y sin herramientas multimedia en el PATH. Comprueba la apertura al pasar un archivo como argumento, las pistas, la captura, el análisis, la exportación y el cierre del reproductor al salir con el vídeo en marcha.
+
 Las ediciones de escritorio integran los ejecutables de [FFmpeg](https://ffmpeg.org/) y FFprobe de [BtbN, compilación LGPL de la rama 8.1](https://github.com/BtbN/FFmpeg-Builds/releases), junto con su licencia en `resources/tools`. Se usan como procesos independientes. [Código de FFmpeg](https://github.com/FFmpeg/FFmpeg/tree/fc652537fd) y [recetas de compilación](https://github.com/BtbN/FFmpeg-Builds).
 
 La reproducción usa un proceso separado de [mpv](https://github.com/mpv-player/mpv) controlado por IPC. Las URLs exactas y sumas de las compilaciones están en [mpv-builds.txt](licenses/mpv-builds.txt). Se incluyen la [licencia GPL](licenses/mpv-GPL.txt) y enlaces a las recetas de [Linux](https://github.com/pkgforge-dev/mpv-AppImage) y [Windows](https://github.com/shinchiro/mpv-winbuild-cmake). Extrae la AppImage de mpv en `build/AppDir` y los binarios Windows en `build/winmpv`. No se utiliza el lanzador de actualización de la AppImage de mpv.

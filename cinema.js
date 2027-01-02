@@ -90,6 +90,7 @@ class Cinema {
     this.db = db
     this.bin = bin
     this.send = send
+    this.children = new Set()
   }
   command(...command) {
     const s = this.current?.socket
@@ -118,11 +119,27 @@ class Cinema {
     clearTimeout(c.sleep)
     this.command('quit')
     this.current = null
-    c.socket?.destroy()
-    setTimeout(() => {
-      if (c.proc.exitCode === null) c.proc.kill()
-    }, 900).unref()
+    c.socket?.end()
+    // Keep ownership until the native video driver releases its window.
+    const terminate = setTimeout(() => {
+      if (this.children.has(c.proc)) c.proc.kill()
+    }, 900)
+    const force = setTimeout(() => {
+      if (this.children.has(c.proc)) c.proc.kill('SIGKILL')
+    }, 2200)
+    c.proc.once('close', () => {
+      clearTimeout(terminate)
+      clearTimeout(force)
+      c.socket?.destroy()
+    })
     this.send('closed', { id: c.id, end })
+  }
+  shutdown() {
+    this.stop()
+    // Electron can leave before the timers above have fired.
+    for (const proc of this.children) {
+      if (proc.exitCode === null && !proc.signalCode) proc.kill('SIGKILL')
+    }
   }
   async start(id, seek) {
     const r = this.db.row(id)
@@ -181,6 +198,8 @@ class Cinema {
         ? ['ignore', 'ignore', 'pipe']
         : ['ignore', 'ignore', 'pipe', 'pipe'],
     })
+    this.children.add(proc)
+    proc.once('close', () => this.children.delete(proc))
     const c = (this.current = { proc, id, props: {}, loaded: false })
     let log = ''
     proc.stderr.on('data', (b) => {
